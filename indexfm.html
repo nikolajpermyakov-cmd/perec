@@ -590,6 +590,13 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
 .team-emp{flex:none;display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 18px;border-radius:50px;background:#EEF2F5}
 .team-emp .team-lbl{font-size:17px;color:var(--ink);margin-right:2px}
 .team-emp b{min-width:20px;text-align:center;font-size:21px;color:var(--ink)}
+/* ===== v6: масштабирование — несколько точек (1–5) ===== */
+.pt-sep{margin:10px 12px 4px;padding:8px 14px;border-radius:12px;background:#f3f8ea;color:var(--green);font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.pt-ctls{gap:7px;margin-right:18px}
+#inv-table .row-line .pt-lbl{font-style:normal;font-size:15px !important;color:var(--muted);margin-right:2px;white-space:nowrap}
+#inv-table .row-line .pt-val{min-width:66px !important;font-size:18px !important;white-space:nowrap}
+.pt-office-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 10px;padding:10px 16px;border-radius:14px;background:#f3f8ea;font-size:16px;color:var(--ink)}
+.pt-office-ctls{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -668,9 +675,24 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
               </div>
               <div id="donut-legend" class="flex-1 flex flex-col gap-[6px] min-w-0" style="padding-right:12px"></div>
             </div>
+            <!-- 1b. Количество точек сети партнёра (1–5) -->
+            <div class="card px-6 py-4 flex-none">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="k text-[16px]">Количество точек</div>
+                  <div id="pts-cap" class="cap" style="font-size:13.5px;margin-top:2px">каждая новая точка: −50% паушального взноса</div>
+                </div>
+                <div class="team-emp">
+                  <span class="team-lbl">Точек</span>
+                  <button type="button" class="inv-qbtn" id="pts-minus">−</button>
+                  <b id="pts-n" class="num">1</b>
+                  <button type="button" class="inv-qbtn" id="pts-plus">+</button>
+                </div>
+              </div>
+            </div>
             <!-- 2. Команда точки: влияет на число людей в офисе, ноутбуки и ФОТ -->
             <div class="card px-6 py-4 flex-none">
-              <div class="flex items-baseline justify-between mb-2"><div class="k text-[16px]">Команда</div><div id="who-cap" class="cap" style="font-size:14.5px"></div></div>
+              <div class="flex items-baseline justify-between mb-2"><div id="team-card-lbl" class="k text-[16px]">Команда</div><div id="who-cap" class="cap" style="font-size:14.5px"></div></div>
               <div class="team-row">
                 <button type="button" id="team-owner" class="team-owner"><span class="team-ck">✓</span>Собственник</button>
                 <div class="team-emp">
@@ -698,7 +720,10 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
               <div class="k font-bold flex-none" style="color:var(--green);font-size:28px;padding:4px 12px 18px 12px;line-height:1.2">Смета открытия</div>
               <div id="inv-table" class="flex-1 min-h-0 overflow-y-auto" style="flex:1 1 0%;min-height:0;overflow-y:auto"></div>
               <div class="flex justify-between items-baseline px-3 py-4 mt-auto flex-none" style="padding-left:12px;padding-right:24px;border-top:2px solid var(--line);background:#fff">
-                <span class="font-bold text-[19px] leading-tight" style="color:var(--ink)">Итого</span>
+                <div class="min-w-0 pr-3">
+                  <span id="inv-total-lbl" class="font-bold text-[19px] leading-tight" style="color:var(--ink)">Итого</span>
+                  <span id="inv-total-sub" class="cap ml-3" style="font-size:15px"></span>
+                </div>
                 <span id="inv-total-sum" class="num font-bold text-[26px] leading-tight text-right min-w-[120px]" style="color:var(--red)"></span>
               </div>
             </div>
@@ -794,6 +819,7 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
   <div id="ctx-chips">
       <span id="sb-fmt" class="tagx sm"></span>
       <span id="sb-pop" class="tagx sm g"></span>
+      <span id="sb-pts" class="tagx sm g" style="display:none"></span>
       <button id="reset" class="btn-reset-icon" title="Сбросить к стартовым условиям" aria-label="Сброс">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;color:var(--green)">
           <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
@@ -1010,7 +1036,9 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
       0,
       1,
       2,
-      3
+      3,
+      4,
+      5
     ],
     "opf": [
       "ИП",
@@ -1033,8 +1061,11 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
     "population": "От 1 млн человек",
     "format": "Онлайн жгучий перец",
     "ownerIsManager": "Да",
+    "pointsCount": 1,
+    "extraPoints": [],
     "managers": 0,
     "workZones": 1,
+    "officeArea": null,
     "headDesk": 0,
     "launcher": "Нет",
     "opf": "ИП",
@@ -1209,7 +1240,9 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
       35,
       45,
       55,
-      65
+      65,
+      75,
+      85
     ],
     "deposit_months": 2,
     "first_month_rent_in_pnl": 0
@@ -1700,57 +1733,82 @@ const FM = (() => {
   const utc = (y, m, d) => Date.UTC(y, m, d);
   const roundupInt = (x) => (x >= 0 ? Math.ceil(x - 1e-9) : -Math.ceil(-x - 1e-9));
 
-  // Максимум наёмных: онлайн — 3; офлайн — столько, чтобы хватило 3 рабочих зон
-  function teamMax() { return 3; } // до 3 наёмных: в офлайне это до 3 рабочих зон
+  // Максимум наёмных на точку: до 5 человек; максимум точек: до 5
+  function teamMax() { return 5; }
+  function pointMax() { return 5; }
+
+  function derivePoint(base, pt, isFirst, s) {
+    const { isOnline, hiredMgr, areaTbl } = base;
+    const owner = isFirst && s.ownerIsManager === 'Да';
+    // Собственник продаёт только в 1-й точке; в 2-й и следующих точках минимум 1 наёмный менеджер.
+    let m = Math.max(isFirst && owner ? 0 : 1, Math.min(teamMax(), Number(pt.managers) || 0));
+    const deskAuto = !isOnline && (hiredMgr || (owner && m >= 1));
+    const headDesk = isOnline ? 0 : (deskAuto ? 1 : (Number(pt.headDesk) ? 1 : 0));
+    const ownerInZone = owner && (hiredMgr || !headDesk);
+    const minWorkZones = isOnline ? 0 : Math.max(1, m + (ownerInZone ? 1 : 0));
+    const minZones = isOnline ? 0 : minWorkZones - 1;
+    const manualZones = Number(pt.workZones) || 0;
+    const workZones = isOnline ? 0 : Math.max(minWorkZones, Math.min(7, manualZones));
+    const heads = hiredMgr ? m + (owner ? 1 : 0) + 1 : m + (owner || headDesk ? 1 : 0);
+    const officeSlots = isOnline ? 0 : heads + Math.max(0, workZones - minWorkZones);
+    const autoArea = isOnline ? 0 : (officeSlots < areaTbl.length ? areaTbl[officeSlots] : areaTbl[areaTbl.length - 1] + (officeSlots - (areaTbl.length - 1)) * 10);
+    const oa = pt.officeArea;
+    const area = isOnline ? 0 : ((oa && oa.base === autoArea && Number(oa.v) > 0) ? Number(oa.v) : autoArea);
+    const zones = isOnline ? 0 : workZones - 1; // доп. рабочие зоны, 'Инвестиции'!C56
+    const workers = m + (owner ? 1 : 0); // продающие (собственник + наёмные), 'Продажи'!D11/C23
+    const laptops = isOnline ? m : heads; // 'Инвестиции'!C71: в онлайне ноутбуки нужны наёмным сотрудникам
+    return { owner, m, heads, area, autoArea, zones, minZones, workZones, minWorkZones, headDesk, deskAuto, hiredMgr, workers, laptops };
+  }
+
   function derive(s, cfg) {
     const col = FMT_COL[s.format];
     const isOnline = col <= 1;
     const isGreen = col === 0 || col === 2;
     const isHot = !isGreen;
-    const owner = s.ownerIsManager === 'Да';
-    // Команда (блок «Команда» на вкладке «Инвестиции»): собственник да/нет + 0–3 наёмных сотрудника.
-    // Офлайн: каждому сотруднику — рабочая зона. Собственник один — сидит в 1-й зоне;
-    // собственник + сотрудники — собственник за столом руководителя (ставится автоматически).
-    // Без собственника стол руководителя можно добавить вручную.
-    let m = Math.max(0, Math.min(teamMax(), Number(s.managers) || 0));
-    if (!owner && m === 0) m = 1; // без собственника нужен хотя бы один сотрудник
-    // Наёмный управляющий всегда сидит за столом руководителя; тогда собственник (если продаёт) занимает рабочую зону.
     const hiredMgr = s.managerRole === 'наёмный сотрудник';
-    const deskAuto = !isOnline && (hiredMgr || (owner && m >= 1));
-    const headDesk = isOnline ? 0 : (deskAuto ? 1 : (Number(s.headDesk) ? 1 : 0));
-    const ownerInZone = owner && (hiredMgr || !headDesk);
-    const workZones = isOnline ? 0 : Math.max(1, Math.min(4, m + (ownerInZone ? 1 : 0)));
-    const heads = hiredMgr ? m + (owner ? 1 : 0) + 1 : m + (owner || headDesk ? 1 : 0);
-    const area = isOnline ? 0 : (cfg.office.area_by_headcount[heads] ?? cfg.office.area_by_headcount[cfg.office.area_by_headcount.length - 1]);
-    const zones = isOnline ? 0 : workZones - 1; // доп. рабочие зоны, 'Инвестиции'!C56
-    const workers = m + (owner ? 1 : 0); // продающие (собственник + наёмные), 'Продажи'!D11/C23
-    const laptops = isOnline ? m : heads; // 'Инвестиции'!C71: в онлайне ноутбуки нужны наёмным сотрудникам
     const plan = s.planPerEmployee != null ? Number(s.planPerEmployee) : (isOnline ? cfg.sales.plan_per_employee.online : cfg.sales.plan_per_employee.offline);
-    return { col, isOnline, isGreen, isHot, owner, m, heads, area, zones, workZones, headDesk, deskAuto, hiredMgr, workers, laptops, plan };
+    const base = { col, isOnline, isGreen, isHot, hiredMgr, plan, areaTbl: cfg.office.area_by_headcount };
+
+    const pt1 = derivePoint(base, s, true, s);
+    const pointsCount = Math.max(1, Math.min(pointMax(), Number(s.pointsCount) || 1));
+    const extraSrc = Array.isArray(s.extraPoints) ? s.extraPoints : [];
+    const points = [{ idx: 1, isFirst: true, startMonth: 1, ...pt1 }];
+    for (let k = 1; k < pointsCount; k++) {
+      const cfgPt = extraSrc[k - 1] || { startMonth: 1, managers: Math.max(1, pt1.m), workZones: 1, officeArea: null, headDesk: 0, launcher: s.launcher || 'Нет' };
+      const startMonth = Math.max(1, Math.min(cfg.seasonality.horizon_months, Math.round(Number(cfgPt.startMonth) || 1)));
+      points.push({ idx: k + 1, isFirst: false, startMonth, ...derivePoint(base, cfgPt, false, s) });
+    }
+    const totalWorkers = points.reduce((a, p) => a + p.workers, 0);
+    const totalManagers = points.reduce((a, p) => a + p.m, 0);
+    const totalArea = points.reduce((a, p) => a + p.area, 0);
+    return { col, isOnline, isGreen, isHot, plan, ...pt1, pointsCount, points, totalWorkers, totalManagers, totalArea };
   }
 
-  function investments(s, cfg, d) {
+  function pointInvestments(s, cfg, d, p, idx, ptState) {
     const inv = cfg.investments;
     const retail = s.furnitureMode === 'retail' ? 1 + cfg.custom_outside_excel.retail_furniture_markup : 1;
     const laptopPrice = s.computer === 'imac' && cfg.custom_outside_excel.imac_unit_price ? Number(cfg.custom_outside_excel.imac_unit_price) : inv.other.laptop;
     const lines = [];
-    const E6 = cfg.paushal[s.format];
-    const E7 = d.area * Number(s.rentRate) * cfg.office.deposit_months;
-    // Зелёный: обязательные (E10) + рекомендуемые (E14) + бонусы (E20, всегда 0) — как в 'Инвестиции'!E76
+    // Паушальный взнос: каждая следующая точка — 50% стоимости от предыдущей (100% → 50% → 25% → 12.5% → 6.25%)
+    const E6 = Math.round(cfg.paushal[s.format] * Math.pow(0.5, idx));
+    const E7 = p.area * Number(s.rentRate) * cfg.office.deposit_months;
+    // Зелёный: обязательные (E10) + рекомендуемые (E14). Для 2-й+ точки юрлицо уже оформлено (без повторной регистрации ИП/ООО).
     const gm = inv.green_mandatory;
-    const E10 = d.isGreen ? gm[0].price + gm[1].price + (s.opf === 'ООО' ? gm[2].price_ooo : gm[2].price_ip) : 0;
+    const regFee = idx === 0 ? (s.opf === 'ООО' ? gm[2].price_ooo : gm[2].price_ip) : 0;
+    const E10 = d.isGreen ? gm[0].price + gm[1].price + regFee : 0;
     const E14 = d.isGreen ? inv.green_recommended.reduce((a, x) => a + x.price, 0) : 0;
-    const E24 = d.isHot ? 200000 : 0;
+    const E24 = d.isHot ? inv.hot_package.price : 0;
     const furnBase = d.isOnline ? 0 : inv.furniture.price;
     const E34 = furnBase * retail;
-    const E50 = d.isOnline ? 0 : (s.launcher === 'Да' ? inv.launcher.price : 0);
-    const E56 = d.zones * inv.extra_zone.price * retail;
-    const C65 = d.headDesk; // стол руководителя — выбирается на вкладке «Инвестиции»
+    const ptLauncher = (ptState && ptState.launcher) || (idx === 0 ? s.launcher : 'Нет');
+    const E50 = d.isOnline ? 0 : (ptLauncher === 'Да' ? inv.launcher.price : 0);
+    const E56 = p.zones * inv.extra_zone.price * retail;
+    const C65 = p.headDesk;
     const E65 = C65 * inv.head_furniture.price * retail;
     // Прочие расходы: кол-во (C70:C75) и цена (D70:D75) редактируются на вкладке «Инвестиции».
     // Ручное кол-во действует, пока не изменился его автоматический базис (напр. ноутбуки = число людей в офисе).
-    const OQ = s.oq || {}, OP = s.op || {};
-    const oDef = { sign: d.isOnline ? 0 : 1, laptop: d.laptops, mfp: d.isOnline ? 0 : 1, smm_spec: Number(s.smmSpecialist) ? 1 : 0, smm_budget: d.isOnline ? 0 : 1, misc: 1 };
+    const OQ = (ptState && ptState.oq) || {}, OP = s.op || {};
+    const oDef = { sign: d.isOnline ? 0 : 1, laptop: p.laptops, mfp: d.isOnline ? 0 : 1, smm_spec: idx === 0 && Number(s.smmSpecialist) ? 1 : 0, smm_budget: d.isOnline ? 0 : 1, misc: 1 };
     const oPrice0 = { sign: inv.other.signboard, laptop: laptopPrice, mfp: inv.other.mfp, smm_spec: inv.other.smm_specialist, smm_budget: inv.other.smm_budget, misc: inv.other.misc };
     const oQty = (k) => (k !== 'smm_spec' && OQ[k] && OQ[k].base === oDef[k]) ? Number(OQ[k].v) : oDef[k];
     const oPr = (k) => OP[k] != null && OP[k] !== '' ? Number(OP[k]) : oPrice0[k];
@@ -1759,24 +1817,35 @@ const FM = (() => {
     const sign = O.sign.value, laptops = O.laptop.value, mfp = O.mfp.value, smmSpec = O.smm_spec.value, smmBudget = O.smm_budget.value, misc = O.misc.value;
     const E69 = sign + laptops + mfp + smmSpec + smmBudget + misc;
     const total = E6 + E7 + E10 + E14 + E24 + E34 + E50 + E56 + E65 + E69;
-    const furnitureOpt = (furnBase + d.zones * inv.extra_zone.price + C65 * inv.head_furniture.price);
+    const furnitureOpt = (furnBase + p.zones * inv.extra_zone.price + C65 * inv.head_furniture.price);
     lines.push(
-      { key: 'paushal', name: 'Паушальный взнос', value: E6 },
+      { key: 'paushal', name: idx === 0 ? 'Паушальный взнос' : `Паушальный взнос (−50% от ${idx}-й точки)`, value: E6 },
       { key: 'green_m', name: 'ПО и подключение к сети — Зелёный перец', value: E10 + E14 },
       { key: 'hot', name: 'ПО, интеграция с УК и маркетинг', value: E24 },
       { key: 'furniture_base', name: 'Базовый комплект офиса (1-я рабочая зона)', value: E34 },
-      ...(d.isOnline ? [] : [{ key: 'furniture_extra', name: 'Дополнительная рабочая зона', value: E56, qty: d.zones, unit: inv.extra_zone.price * retail, qtyKey: 'zones_ro' }]),
-      ...(d.isOnline ? [] : [{ key: 'furniture_head', name: 'Стол руководителя', value: E65, qty: C65, unit: inv.head_furniture.price * retail, qtyKey: d.deskAuto ? 'desk_ro' : 'desk' }]),
+      ...(d.isOnline ? [] : [{ key: 'furniture_extra', name: 'Дополнительная рабочая зона', value: E56, qty: p.zones, unit: inv.extra_zone.price * retail, qtyKey: 'zones' }]),
+      ...(d.isOnline ? [] : [{ key: 'furniture_head', name: 'Стол руководителя', value: E65, qty: C65, unit: inv.head_furniture.price * retail, qtyKey: p.deskAuto ? 'desk_ro' : 'desk' }]),
       { key: 'deposit', name: 'Аренда за 1-й и последний месяц', value: E7, rent: !d.isOnline },
-      ...(d.isOnline ? [] : [{ key: 'launcher', name: 'Выезд специалиста по запуску', value: E50, qty: s.launcher === 'Да' ? 1 : 0, unit: inv.launcher.price, qtyKey: 'launcher' }]),
+      ...(d.isOnline ? [] : [{ key: 'launcher', name: 'Выезд специалиста по запуску', value: E50, qty: ptLauncher === 'Да' ? 1 : 0, unit: inv.launcher.price, qtyKey: 'launcher' }]),
       ...(d.isOnline ? [] : [{ key: 'sign', name: 'Вывеска', value: sign, qty: O.sign.qty, unit: O.sign.price, qtyKey: 'o:sign' }]),
       { key: 'laptop', name: 'Ноутбук', value: laptops, qty: O.laptop.qty, unit: O.laptop.price, qtyKey: 'o:laptop' },
       ...(d.isOnline ? [] : [{ key: 'mfp', name: 'МФУ', value: mfp, qty: O.mfp.qty, unit: O.mfp.price, qtyKey: 'o:mfp' }]),
-      { key: 'smm_spec', name: 'SMM-специалист (по желанию)', value: smmSpec, qty: O.smm_spec.qty, unit: O.smm_spec.price, qtyKey: 'o:smm_spec' },
+      ...(idx === 0 ? [{ key: 'smm_spec', name: 'SMM-специалист (по желанию)', value: smmSpec, qty: O.smm_spec.qty, unit: O.smm_spec.price, qtyKey: 'o:smm_spec' }] : []),
       ...(d.isOnline ? [] : [{ key: 'smm_budget', name: 'Бюджет на SMM-продвижение', value: smmBudget, qty: O.smm_budget.qty, unit: O.smm_budget.price, qtyKey: 'o:smm_budget' }]),
       { key: 'misc', name: 'Прочее', value: misc, qty: O.misc.qty, unit: O.misc.price, qtyKey: 'o:misc' }
     );
-    return { lines, total, E7, furnitureNow: E34 + E56 + E65, furnitureOpt, laptopPrice: O.laptop.price, C65, other: O };
+    return { idx: p.idx, startMonth: p.startMonth, lines, total, paushal: E6, E7, furnitureNow: E34 + E56 + E65, furnitureOpt, laptopPrice: O.laptop.price, C65, other: O };
+  }
+
+  function investments(s, cfg, d) {
+    const extraSrc = Array.isArray(s.extraPoints) ? s.extraPoints : [];
+    const points = d.points.map((p, idx) => pointInvestments(s, cfg, d, p, idx, idx === 0 ? s : (extraSrc[idx - 1] || {})));
+    const first = points[0];
+    const total = points.reduce((a, x) => a + x.total, 0);
+    const initialTotal = points.reduce((a, x) => a + (x.startMonth === 1 ? x.total : 0), 0);
+    const deferredTotal = total - initialTotal;
+    const paushalTotal = points.reduce((a, x) => a + x.paushal, 0);
+    return { ...first, total, firstTotal: first.total, initialTotal, deferredTotal, paushalTotal, points };
   }
 
   function creditSchedule(c, cfg, n) {
@@ -1812,60 +1881,73 @@ const FM = (() => {
     return 0;
   }
 
-  // Ежемесячные затраты при заданной валовой прибыли и продажах (строки 14–35 листа «Прибыль и окупаемость»)
-  function monthCosts(ctx, GP, sales, i, opts = {}) {
-    const { s, cfg, d, E9, credit, leadPrice, rentMonthly, taxRate } = ctx;
-    const rent = i === 0 ? cfg.office.first_month_rent_in_pnl : rentMonthly;
+  // Ежемесячные затраты по всем активным точкам сети за месяц i
+  function monthCostsNetwork(ctx, ptMonthList, i, opts = {}) {
+    const { s, cfg, d, E9, credit, leadPrice, taxRate } = ctx;
     const pop = cfg.royalty.by_population[s.population];
     const rule = cfg.royalty.rule[s.format];
     const minR = pop[rule.col];
-    const royalty = (Number(s.royaltyHoliday) && i === 0) ? 0 : (rule.type === 'fixed' ? minR : Math.max(rule.pct * GP, minR)); // каникулы по роялти: 1-й месяц без роялти
     const hired = s.managerRole === 'наёмный сотрудник';
     const D7 = hired ? cfg.staff.hired_manager_salary : 0;
     const E7 = hired ? cfg.staff.hired_manager_bonus : 0;
     const C8 = (s.managerRole === 'собственник франшизы' && s.opf === 'ИП') ? 0 : cfg.staff.mgmt_insurance_rate;
-    const mgmt = D7 + E7 * GP;
-    const mgmtIns = (s.managerRole === 'собственник франшизы' && s.opf === 'ИП') ? 0 : 1 * C8 * D7;
-    const ipIns = GP === 0 ? 0 : E9;
-    const C17 = mgmt + mgmtIns + ipIns;
-    let staff = 0;
-    if (d.m > 0) {
-      // ВП на одного продающего: офлайн — как в Excel (ВП / рабочие места), онлайн — ВП / число продающих
-      const g = GP / (d.isOnline ? Math.max(1, d.workers) : (1 + d.zones));
-      staff = cfg.staff.manager_salary * d.m + bonusPct(g, cfg) * g * d.m;
+    const smmSpecPrice = s.op && s.op.smm_spec != null && s.op.smm_spec !== '' ? Number(s.op.smm_spec) : cfg.investments.other.smm_specialist;
+    const mo = cfg.monthly;
+
+    let rent = 0, royalty = 0, mgmt = 0, mgmtIns = 0, staff = 0, staffIns = 0, smmBudgets = 0;
+    let activeCnt = 0, activeArea = 0, activeManagers = 0, activeWorkers = 0, totalGP = 0, totalSales = 0, totalBaseSales = 0;
+    for (const x of ptMonthList) {
+      totalGP += x.GP; totalSales += x.sales; totalBaseSales += x.baseSales;
+      if (!x.active) continue;
+      const p = x.p;
+      activeCnt += 1;
+      activeArea += p.area;
+      activeManagers += p.m;
+      activeWorkers += p.workers;
+      rent += x.age === 0 ? cfg.office.first_month_rent_in_pnl : p.area * Number(s.rentRate);
+      royalty += (Number(s.royaltyHoliday) && i === 0) ? 0 : (rule.type === 'fixed' ? minR : Math.max(rule.pct * x.GP, minR));
+      mgmt += D7 + E7 * x.GP;
+      mgmtIns += (s.managerRole === 'собственник франшизы' && s.opf === 'ИП') ? 0 : C8 * D7;
+      if (p.m > 0) {
+        // ВП на одного продающего: офлайн — как в Excel (ВП / рабочие места команды), онлайн — ВП / число продающих
+        const g = x.GP / (d.isOnline ? Math.max(1, p.workers) : p.minWorkZones);
+        staff += cfg.staff.manager_salary * p.m + bonusPct(g, cfg) * g * p.m;
+      }
+      staffIns += p.m * cfg.staff.staff_insurance_rate * cfg.staff.manager_official_salary;
+      if (!d.isOnline) smmBudgets += cfg.investments.other.smm_budget;
     }
-    const staffIns = d.m * cfg.staff.staff_insurance_rate * cfg.staff.manager_official_salary;
+
+    const ipIns = totalGP === 0 ? 0 : E9;
+    const C17 = mgmt + mgmtIns + ipIns;
     const C21 = staff + staffIns;
     const creditPay = credit[i] || 0;
-    const ls = opts.leadSales != null ? opts.leadSales : sales; // продажи от SMM — органика, без покупки лидов
+    const ls = opts.leadSales != null ? opts.leadSales : totalSales; // продажи от SMM — органика, без покупки лидов
     const leads = d.isOnline ? ls * leadPrice / cfg.leads.conversion : ls * cfg.leads.offline_lead_share * leadPrice / cfg.leads.conversion;
-    const smmSpecPrice = s.op && s.op.smm_spec != null && s.op.smm_spec !== '' ? Number(s.op.smm_spec) : cfg.investments.other.smm_specialist;
-    const smm = Number(s.smmSpecialist) * smmSpecPrice + (d.isOnline ? 0 : cfg.investments.other.smm_budget);
-    const mo = cfg.monthly;
+    const smm = Number(s.smmSpecialist) * smmSpecPrice + smmBudgets;
     const other = {
-      communication: mo.communication,
-      stationery: d.isOnline ? 0 : mo.stationery_offline,
-      software: mo.software,
-      accounting: mo.accounting[s.format],
-      bank: mo.bank,
-      unforeseen: mo.unforeseen,
-      acquiring: mo.acquiring_fee * mo.acquiring_cashless_share * GP
+      communication: mo.communication * activeCnt,
+      stationery: (d.isOnline ? 0 : mo.stationery_offline) * activeCnt,
+      software: mo.software * activeCnt,
+      accounting: mo.accounting[s.format] * activeCnt,
+      bank: mo.bank * activeCnt,
+      unforeseen: mo.unforeseen * activeCnt,
+      acquiring: mo.acquiring_fee * mo.acquiring_cashless_share * totalGP
     };
     const C28 = Object.values(other).reduce((a, b) => a + b, 0);
-    const C41 = Math.max(0, GP - (rent + royalty + C17 + C21 + creditPay + leads + smm + C28));
-    const C42 = Math.min(mgmtIns + ipIns + staffIns, cfg.tax.usn_d_deduction_cap * GP * taxRate);
+    const C41 = Math.max(0, totalGP - (rent + royalty + C17 + C21 + creditPay + leads + smm + C28));
+    const C42 = Math.min(mgmtIns + ipIns + staffIns, cfg.tax.usn_d_deduction_cap * totalGP * taxRate);
     let taxMain = 0;
     switch (s.tax) {
       case 'УСН (Д-Р)': taxMain = C41 * taxRate; break;
       case 'ОСНО': taxMain = C41 * taxRate; break;
-      case 'АУСН (Д)': taxMain = GP * taxRate; break;
-      case 'АУСН (Д-Р)': taxMain = Math.max(C41 * taxRate, cfg.tax.ausn_dr_min * GP); break;
-      default: taxMain = GP * taxRate - C42;
+      case 'АУСН (Д)': taxMain = totalGP * taxRate; break;
+      case 'АУСН (Д-Р)': taxMain = Math.max(C41 * taxRate, cfg.tax.ausn_dr_min * totalGP); break;
+      default: taxMain = totalGP * taxRate - C42;
     }
     const vat = opts.vat || 0;
     const taxes = taxMain + vat;
     const total = rent + royalty + C17 + C21 + taxes + creditPay + leads + smm + C28;
-    return { rent, royalty, mgmt, mgmtIns, ipIns, C17, staff, staffIns, C21, taxMain, vat, taxes, creditPay, leads, smm, other, C28, total, C41, C42 };
+    return { rent, royalty, mgmt, mgmtIns, ipIns, C17, staff, staffIns, C21, taxMain, vat, taxes, creditPay, leads, smm, other, C28, total, C41, C42, activeCnt, activeArea, activeManagers, activeWorkers };
   }
 
   // Онлайн-форматы: эффект SMM подбирается так, чтобы чистая прибыль росла на заданную сумму
@@ -1888,7 +1970,7 @@ const FM = (() => {
     const inv = investments(s, cfg, d);
     const taxRate = s.tax === 'ОСНО' ? (s.opf === 'ООО' ? cfg.tax.rates['ОСНО_ООО'] : cfg.tax.rates['ОСНО_ИП']) : cfg.tax.rates[s.tax];
     const leadPrice = s.leadMode === 'retail' ? cfg.custom_outside_excel.retail_lead_price : cfg.leads.price[s.format];
-    const rentMonthly = d.area * Number(s.rentRate);
+    const rentMonthly = d.totalArea * Number(s.rentRate);
     // Средний чек включает допуслуги: тур = tourShare (80%), допуслуги = 20% — как в Excel ('Продажи'!D6:D7)
     const tourShare = Number(s.tourShare), extraShare = 1 - tourShare;
     const upCfg = cfg.custom_outside_excel.smm_sales_uplift;
@@ -1896,26 +1978,36 @@ const FM = (() => {
     const smmUplift = Number(s.smmSpecialist) ? (forceUplift != null ? forceUplift : (Number(upVal) || 0)) : 0;
     const smmK = 1 + smmUplift;
 
-    // Продажи
+    // Продажи по каждой точке с учётом месяца запуска и собственного разгона
     const start = utc(cfg.options.start_month_year, Number(s.startMonth) - 1, 1);
+    const ptRamps = d.points.map(() => 0);
     const months = [];
-    let ramp = 0;
     for (let i = 0; i < N; i++) {
       const dt = new Date(start + i * cfg.seasonality.month_step_days * DAY);
       const mon = dt.getUTCMonth();
       const season = cfg.seasonality.coef[mon];
-      if (i === 0) ramp = Number(s.firstMonthLoad);
-      else if (i + 1 <= Number(s.rampMonths) + 1) ramp = ramp + (1 - Number(s.firstMonthLoad)) / Number(s.rampMonths);
-      else ramp = ramp + Number(s.growthAfterPlan);
-      const perEmp = Math.round(d.plan * season * ramp + 1e-9);
-      const baseSales = d.workers * perEmp;
-      const sales = baseSales * smmK; // эффект SMM-специалиста (параметр вне Excel)
-      const revenue = sales * Number(s.avgCheck);
-      const tourRev = revenue * tourShare, extraRev = revenue * extraShare;
-      const costTours = tourRev * Number(s.tourCostRatio), costExtra = extraRev * Number(s.extraCostRatio);
-      const cost = costTours + costExtra;
-      const GP = revenue - cost;
-      months.push({ i, n: i + 1, date: dt, year: dt.getUTCFullYear(), mon, season, ramp, perEmp, baseSales, sales, revenue, tourRev, extraRev, costTours, costExtra, cost, GP });
+      let baseSales = 0, sales = 0, revenue = 0, tourRev = 0, extraRev = 0, costTours = 0, costExtra = 0, cost = 0, GP = 0;
+      const ptRows = d.points.map((p, idx) => {
+        const startIdx = p.startMonth - 1;
+        if (i < startIdx) return { p, active: false, age: -1, ramp: 0, perEmp: 0, baseSales: 0, sales: 0, GP: 0 };
+        const age = i - startIdx;
+        if (age === 0) ptRamps[idx] = Number(s.firstMonthLoad);
+        else if (age <= Number(s.rampMonths)) ptRamps[idx] += (1 - Number(s.firstMonthLoad)) / Number(s.rampMonths);
+        else ptRamps[idx] += Number(s.growthAfterPlan);
+        const perEmp = Math.round(d.plan * season * ptRamps[idx] + 1e-9);
+        const pBase = p.workers * perEmp;
+        const pSales = pBase * smmK;
+        const pRev = pSales * Number(s.avgCheck);
+        const pTourRev = pRev * tourShare, pExtraRev = pRev * extraShare;
+        const pCostT = pTourRev * Number(s.tourCostRatio), pCostE = pExtraRev * Number(s.extraCostRatio);
+        const pCost = pCostT + pCostE;
+        const pGP = pRev - pCost;
+        baseSales += pBase; sales += pSales; revenue += pRev;
+        tourRev += pTourRev; extraRev += pExtraRev;
+        costTours += pCostT; costExtra += pCostE; cost += pCost; GP += pGP;
+        return { p, active: true, age, ramp: ptRamps[idx], perEmp, baseSales: pBase, sales: pSales, GP: pGP };
+      });
+      months.push({ i, n: i + 1, date: dt, year: dt.getUTCFullYear(), mon, season, ramp: ptRamps[0], perEmp: ptRows[0].perEmp, baseSales, sales, revenue, tourRev, extraRev, costTours, costExtra, cost, GP, ptRows });
     }
 
     // Страховые взносы ИП ('Ежемес. расходы'!E9)
@@ -1960,28 +2052,37 @@ const FM = (() => {
       return out - inV;
     };
 
-    let cum = 0, cumInv = 0, payback = null;
+    const launchInvByMonth = new Array(N).fill(0);
+    inv.points.forEach((pi) => { launchInvByMonth[pi.startMonth - 1] += pi.total; });
+    let cum = 0, cumInv = 0, lastNegIdx = -1;
     months.forEach((x, i) => {
-      const c = monthCosts(ctx, x.GP, x.sales, i, { vat: vatFor(i), leadSales: x.baseSales });
-      Object.assign(x, { costs: c, expenses: c.total, net: x.GP - c.total });
+      const c = monthCostsNetwork(ctx, x.ptRows, i, { vat: vatFor(i), leadSales: x.baseSales });
+      Object.assign(x, { costs: c, expenses: c.total, net: x.GP - c.total, launchedInv: launchInvByMonth[i] });
       cum += x.net; x.cum = cum;
-      cumInv = i === 0 ? x.net - inv.total : cumInv + x.net; x.cumInv = cumInv;
-      if (payback == null) {
-        if (i === 0 && cumInv >= 0) payback = 1;
-        else if (i > 0 && cumInv >= 0 && !(months[i - 1].cumInv > 0)) payback = x.n;
-      }
+      cumInv = i === 0 ? x.net - launchInvByMonth[0] : cumInv + x.net - launchInvByMonth[i];
+      x.cumInv = cumInv;
+      if (cumInv < 0) lastNegIdx = i;
     });
+    let payback = null;
+    if (months[N - 1].cumInv >= 0) {
+      payback = lastNegIdx === -1 ? 1 : lastNegIdx + 2;
+    }
 
     const avg = (k) => months.reduce((a, x) => a + x[k], 0) / N;
     const avgRevenue = avg('revenue'), avgGP = avg('GP'), avgNet = avg('net');
     const sum = (k) => months.reduce((a, x) => a + x[k], 0);
 
-    // Точка безубыточности: мин. число туров в месяц, при котором ЧП ≥ 0 (рабочий месяц с арендой, без сезонности)
+    // Точка безубыточности: мин. число туров в месяц, при котором ЧП ≥ 0 (устоявшийся месяц с арендой всех точек, без сезонности)
     const gpPerTour = Number(s.avgCheck) * (tourShare * (1 - Number(s.tourCostRatio)) + extraShare * (1 - Number(s.extraCostRatio)));
     let bep = null;
-    for (let t = 0; t <= 1000; t++) {
+    const totW = Math.max(1, d.totalWorkers);
+    for (let t = 0; t <= 5000; t++) {
+      const steadyRows = d.points.map((p) => {
+        const ptSales = t * (p.workers / totW);
+        return { p, active: true, age: 1, sales: ptSales, baseSales: ptSales / smmK, GP: ptSales * gpPerTour };
+      });
       const GP = t * gpPerTour;
-      const c = monthCosts(ctx, GP, t, 1, { vat: 0, leadSales: t / smmK });
+      const c = monthCostsNetwork(ctx, steadyRows, 1, { vat: 0, leadSales: t / smmK });
       if (GP - c.total >= 0) { bep = t; break; }
     }
 
@@ -1996,7 +2097,7 @@ const FM = (() => {
     };
   }
 
-  return { compute, derive, teamMax, FMT_COL };
+  return { compute, derive, teamMax, pointMax, FMT_COL };
 })();
 // ENGINE-END
 
@@ -2115,6 +2216,7 @@ const FM = (() => {
     t = setCell(t, 'B23', { s: 'Каникулы по роялти' }, styleOf(t, 'B22'));
     t = setCell(t, 'D23', { s: Number(S.royaltyHoliday) ? 'Да' : 'Нет' }, styleOf(t, 'D18'));
     t = setCell(t, 'F23', { s: 'Да — роялти за 1-й месяц работы не начисляется' }, styleOf(t, 'F22'));
+    t = t.replace("'Сезон'!$A$36:$A$38", "'Сезон'!$A$36:$A$41");
     { // ставки налогов — из блока настроек на скрытом листе «Сезон»
       let f = getFormula(t, 'D20');
       if (f) {
@@ -2127,6 +2229,7 @@ const FM = (() => {
 
     // ---- Сезон (скрытый лист): сезонность, паушальный взнос, роялти — из окна настроек
     let se = P(SH.season);
+    [3, 4, 5].forEach((n, idx) => { se = setCell(se, 'A' + (39 + idx), { n }); });
     cfg.seasonality.coef.forEach((c, i) => { se = setCell(se, 'C' + (i + 2), { n: Number(c) }); se = putCell(se, 'D' + (i + 2), { n: Math.round(Number(c) * 100) }); });
     [['I', 'Онлайн зеленый перец'], ['J', 'Онлайн жгучий перец'], ['K', 'Офлайн зеленый перец'], ['L', 'Офлайн жгучий перец']].forEach(([col, f]) => { se = setCell(se, col + '2', { n: Number(cfg.paushal[f]) }); });
     se = setCell(se, 'J3', { n: Number(cfg.royalty.rule['Онлайн жгучий перец'].pct) });
@@ -2215,7 +2318,8 @@ const FM = (() => {
     // Бонус менеджеров: ВП на одного продающего. Офлайн — ВП / рабочие места (как в исходнике), онлайн — ВП / число продающих
     for (const c of cols24()) {
       const f = getFormula(pl, c + '22'); if (!f) continue;
-      pl = setCell(pl, c + '22', { f: f.split(`(1+'Инвестиции'!$C$56)`).join(`IF(${ONLINE_F},MAX(1,${OWN}),1+'Инвестиции'!$C$56)`) });
+      const offZones = R.d.zones !== R.d.minZones ? String(R.d.minWorkZones) : "1+'Инвестиции'!$C$56";
+      pl = setCell(pl, c + '22', { f: f.split(`(1+'Инвестиции'!$C$56)`).join(`IF(${ONLINE_F},MAX(1,${OWN}),${offZones})`) });
     }
     W(SH.pnl, pl);
 
@@ -2559,13 +2663,10 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
   $('#reset').addEventListener('click', () => {
     PW.off = 0;
     S = clone(CFG.defaults);
-    ACC_OPEN.paushal = false;
-    ACC_OPEN.green_m = false;
-    ACC_OPEN.hot = false;
-    ACC_OPEN.furniture_base = false;
-    ACC_OPEN.furniture_extra = false;
-    ACC_OPEN.furniture_head = false;
-    ACC_OPEN.launcher = false;
+    Object.keys(ACC_OPEN).forEach((k) => {
+      if (k.startsWith('point_')) delete ACC_OPEN[k];
+      else ACC_OPEN[k] = false;
+    });
     CUM_OPEN = false;
     syncCumCard();
     UNIT_ECON_OPEN = false;
@@ -2612,7 +2713,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     $$('#title-form .seg').forEach((seg) => { const k = seg.dataset.key; $$('.seg-btn', seg).forEach((b) => b.classList.toggle('active', String(S[k]) === b.dataset.val)); });
     const d = R.d;
     // выезд специалиста по запуску выбирается на вкладке «Инвестиции»
-    // Количество наёмных сотрудников: до 3 в онлайне; в офлайне — сколько помещается в 3 рабочие зоны
+    // Количество наёмных сотрудников: до 5; в офлайне офис масштабируется под команду
     { const mx = teamMax(d.isOnline, d.owner, d.headDesk);
       $$('[data-key="managers"] .seg-btn').forEach((b) => { const v = Number(b.dataset.val); b.disabled = v > mx || (!d.owner && v === 0); b.classList.toggle('active', v === d.m); }); }
     // состав команды задаётся в блоке «Команда» на вкладке «Инвестиции»
@@ -2624,17 +2725,20 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const minR = CFG.royalty.by_population[S.population][rule.col];
     const roy = rule.type === 'fixed' ? rub(minR) + ' в мес.' : `${pct(rule.pct)} от ВП, мин. ${rub(minR)}`;
     $('#fmt-tag').textContent = S.format;
+    const ptsN = d.pointsCount;
     const items = [
-      ['Паушальный взнос', rub(CFG.paushal[S.format])],
+      ['Паушальный взнос', ptsN > 1 ? `${rub(R.inv.paushalTotal)} (${ptsN} т.)` : rub(CFG.paushal[S.format])],
       ['Роялти', roy],
       ['Стоимость 1 лида', rub(R.leadPrice)],
       ['План продаж на сотрудника', fmt(d.plan, d.plan % 1 ? 1 : 0) + ' в мес.'],
-      ['Сотрудников в продажах', d.workers + ' чел.'],
-      ['Площадь помещения', d.isOnline ? 'не требуется' : d.area + ' м²']
+      ['Сотрудников в продажах', ptsN > 1 ? `${d.totalWorkers} чел. (${ptsN} т.)` : d.workers + ' чел.'],
+      ['Площадь помещения', d.isOnline ? 'не требуется' : (ptsN > 1 ? `${d.totalArea} м² (${ptsN} т.)` : d.area + ' м²')]
     ];
     $('#fmt-summary').innerHTML = items.map(([a, b]) => `<div class="row-line"><span class="text-[16px]" style="color:var(--muted)">${a}</span><span class="text-right font-bold num text-[17px]" style="color:var(--ink)">${b}</span></div>`).join('');
     $('#t-inv').textContent = rub(R.inv.total);
-    $('#t-inv-sub').textContent = `окупаемость: ${pbText(R.kpi.payback)}`;
+    $('#t-inv-sub').textContent = R.inv.deferredTotal > 0
+      ? `на старте: ${rub(R.inv.initialTotal)} · окупаемость: ${pbText(R.kpi.payback)}`
+      : `окупаемость: ${pbText(R.kpi.payback)}`;
   }
 
   // ================= TAB 2 =================
@@ -2865,34 +2969,66 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
   // ================= TAB 4 =================
   const PALETTE = [C.red, C.green, C.olive, '#E85A4F', '#8CC63F', '#C9CE4A', '#F2A39C', '#B9DB7A', '#9aa3a8'];
   function invGroups() {
-    const L = Object.fromEntries(R.inv.lines.map((l) => [l.key, l.value]));
+    const sumL = (fn) => R.inv.points.reduce((a, pt) => {
+      const L = Object.fromEntries(pt.lines.map((l) => [l.key, l.value]));
+      return a + fn(L);
+    }, 0);
     const g = [
-      ['Паушальный взнос', '', L.paushal || 0],
-      [R.d.isHot ? 'ПО, интеграция с УК и маркетинг' : 'ПО и подключение к сети', '', (L.hot || 0) + (L.green_m || 0)],
-      ['Мебель фабрики сети', '', (L.furniture_base || 0) + (L.furniture_extra || 0) + (L.furniture_head || 0) + (L.furniture || 0)],
-      ['Световая вывеска', '', L.sign || 0],
-      ['Компьютерная техника', '', (L.laptop || 0) + (L.mfp || 0)],
-      ['Депозит аренды', '', L.deposit || 0],
-      ['Выезд специалиста', '', L.launcher || 0],
-      ['SMM-продвижение', '', (L.smm_spec || 0) + (L.smm_budget || 0)],
-      ['Прочее', '', L.misc || 0]
+      ['Паушальный взнос', '', sumL((L) => L.paushal || 0)],
+      [R.d.isHot ? 'ПО, интеграция с УК и маркетинг' : 'ПО и подключение к сети', '', sumL((L) => (L.hot || 0) + (L.green_m || 0))],
+      ['Мебель фабрики сети', '', sumL((L) => (L.furniture_base || 0) + (L.furniture_extra || 0) + (L.furniture_head || 0) + (L.furniture || 0))],
+      ['Световая вывеска', '', sumL((L) => L.sign || 0)],
+      ['Компьютерная техника', '', sumL((L) => (L.laptop || 0) + (L.mfp || 0))],
+      ['Депозит аренды', '', sumL((L) => L.deposit || 0)],
+      ['Выезд специалиста', '', sumL((L) => L.launcher || 0)],
+      ['SMM-продвижение', '', sumL((L) => (L.smm_spec || 0) + (L.smm_budget || 0))],
+      ['Прочее', '', sumL((L) => L.misc || 0)]
     ];
     return g.map((x, i) => ({ name: x[0], desc: x[1], value: x[2], color: PALETTE[i] })).filter((x) => x.value > 0);
   }
   function buildInvest() {
-    const bindSw = (id, key, conv = (v) => v, after) => $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; const v = conv(b.dataset.v); if (S[key] === v) return; set({ [key]: v }); if (after) after(v); });
-    // «Кто продаёт»: собственник сам / есть сотрудники (то же поле, что на титуле)
-    // «Команда»: собственник продаёт (вкл/выкл) + наёмные сотрудники плюсиком
+    const mkExtra = () => ({ startMonth: 1, managers: Math.max(1, R.d.m || 1), workZones: 1, officeArea: null, headDesk: 0, launcher: S.launcher || 'Нет' });
+    // Масштабирование: количество точек от 1 до 5
+    $('#pts-minus').addEventListener('click', (e) => {
+      if (e.currentTarget.disabled) return;
+      set({ pointsCount: Math.max(1, R.d.pointsCount - 1) });
+    });
+    $('#pts-plus').addEventListener('click', (e) => {
+      if (e.currentTarget.disabled) return;
+      const nextN = Math.min(FM.pointMax(), R.d.pointsCount + 1);
+      const arr = (S.extraPoints || []).map((x) => Object.assign({}, x));
+      while (arr.length < nextN - 1) arr.push(mkExtra());
+      ACC_OPEN['point_' + nextN] = true;
+      set({ pointsCount: nextN, extraPoints: arr });
+    });
+    // «Команда» (1-я точка): собственник продаёт (вкл/выкл) + наёмные сотрудники плюсиком
     $('#team-owner').addEventListener('click', () => {
       const own = S.ownerIsManager === 'Да';
       set(own ? { ownerIsManager: 'Нет', managers: Math.max(1, R.d.m) } : { ownerIsManager: 'Да' });
     });
     $('#team-minus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) set({ managers: R.d.m - 1 }); });
     $('#team-plus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) set({ managers: R.d.m + 1 }); });
-    // Цена позиции «Прочих расходов» — пересчёт по Enter или при уходе с поля
+    // Цена позиции «Прочих расходов» и площадь офиса — пересчёт по Enter или при уходе с поля
     $('#inv-table').addEventListener('change', (e) => {
       const inp = e.target.closest('.inv-pin'); if (!inp) return;
+      if (inp.dataset.pt && inp.dataset.pk === 'area') {
+        const ptNum = Number(inp.dataset.pt), arrIdx = ptNum - 2;
+        const arr = (S.extraPoints || []).map((x) => Object.assign({}, x));
+        while (arr.length <= arrIdx) arr.push(mkExtra());
+        const raw = inp.value.replace(/\s/g, '');
+        const v = Number(raw);
+        const autoArea = (R.d.points[ptNum - 1] && R.d.points[ptNum - 1].autoArea) || 0;
+        arr[arrIdx].officeArea = raw === '' || !(v > 0) ? null : { v: Math.round(v), base: autoArea };
+        set({ extraPoints: arr });
+        return;
+      }
       if (inp.dataset.pk === 'rent') { const v = Number(inp.value.replace(/\s/g, '')); set({ rentRate: v > 0 ? v : CFG.defaults.rentRate }); return; }
+      if (inp.dataset.pk === 'area') {
+        const raw = inp.value.replace(/\s/g, '');
+        const v = Number(raw);
+        set({ officeArea: raw === '' || !(v > 0) ? null : { v: Math.round(v), base: R.d.autoArea } });
+        return;
+      }
       const op = Object.assign({}, S.op || {}); const v = inp.value.replace(/\s/g, '');
       if (v === '') delete op[inp.dataset.pk]; else op[inp.dataset.pk] = Math.max(0, Number(v) || 0);
       set({ op });
@@ -2907,7 +3043,32 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       if (qb) {
         e.stopPropagation();
         if (qb.disabled) return;
-        const k = qb.closest('.inv-qty').dataset.qk, dlt = Number(qb.dataset.d);
+        const box = qb.closest('.inv-qty'), dlt = Number(qb.dataset.d);
+        if (box.dataset.pt) {
+          const ptNum = Number(box.dataset.pt), arrIdx = ptNum - 2, ptD = R.d.points[ptNum - 1], ptI = R.inv.points[ptNum - 1];
+          const arr = (S.extraPoints || []).map((x) => Object.assign({}, x));
+          while (arr.length <= arrIdx) arr.push(mkExtra());
+          const cur = arr[arrIdx], pk = box.dataset.ptk;
+          if (pk === 'startMonth') {
+            cur.startMonth = Math.max(1, Math.min(CFG.seasonality.horizon_months, (Number(cur.startMonth) || 1) + dlt));
+          } else if (pk === 'managers') {
+            cur.managers = Math.max(1, Math.min(FM.teamMax(), ptD.m + dlt));
+          } else if (pk === 'zones') {
+            const nextZones = Math.max(ptD.minZones, Math.min(6, ptD.zones + dlt));
+            cur.workZones = nextZones <= ptD.minZones ? 1 : nextZones + 1;
+          } else if (pk === 'desk') {
+            cur.headDesk = Math.max(0, Math.min(1, (Number(cur.headDesk) || 0) + dlt));
+          } else if (pk === 'launcher') {
+            cur.launcher = dlt > 0 ? 'Да' : 'Нет';
+          } else if (pk && pk.startsWith('o:')) {
+            const key = pk.slice(2), O = ptI.other[key];
+            const v = Math.max(0, O.qty + dlt);
+            cur.oq = Object.assign({}, cur.oq || {}, { [key]: { v, base: O.def } });
+          }
+          set({ extraPoints: arr });
+          return;
+        }
+        const k = box.dataset.qk;
         if (k.startsWith('o:')) {
           const key = k.slice(2), O = R.inv.other[key];
           const v = Math.max(0, O.qty + dlt);
@@ -2916,7 +3077,11 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
           return;
         }
         if (k === 'launcher') { set({ launcher: dlt > 0 ? 'Да' : 'Нет' }); return; }
-        if (k === 'zones') set({ workZones: Math.max(1, Math.min(3, (Number(S.workZones) || 1) + dlt)) });
+        if (k === 'zones') {
+          const nextZones = Math.max(R.d.minZones, Math.min(6, R.d.zones + dlt));
+          set({ workZones: nextZones <= R.d.minZones ? 1 : nextZones + 1 });
+          return;
+        }
         else set({ headDesk: Math.max(0, Math.min(1, (Number(S.headDesk) || 0) + dlt)) });
         return;
       }
@@ -2940,6 +3105,17 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     CH.donut.update();
     const invP = $('#inv-pill'); if (invP) invP.textContent = 'на запуск: ' + rub(R.inv.total);
     $('#inv-total').textContent = rub(R.inv.total);
+    const invLbl = $('#inv-total-lbl'), invSub = $('#inv-total-sub');
+    if (invLbl) invLbl.textContent = R.d.pointsCount > 1 ? `Всего инвестиций · ${R.d.pointsCount} ${plural(R.d.pointsCount, 'точка', 'точки', 'точек')}` : 'Всего инвестиций';
+    if (invSub) {
+      if (R.inv.deferredTotal > 0) {
+        invSub.style.display = '';
+        invSub.textContent = `на старте ${rub(R.inv.initialTotal)} + позже ${rub(R.inv.deferredTotal)}`;
+      } else {
+        invSub.style.display = 'none';
+        invSub.textContent = '';
+      }
+    }
     const compact = groups.length > 5;
     $('#donut-legend').innerHTML = groups.map((g) => `
       <div class="grid items-center gap-3 py-[2px]" style="grid-template-columns:52px minmax(0,1fr) auto">
@@ -2951,6 +3127,18 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       </div>
     `).join('');
     { const d1 = R.d, who = $('#who-cap'), mx = teamMax(d1.isOnline, d1.owner, d1.headDesk);
+      const ptsN = d1.pointsCount, ptMax = FM.pointMax();
+      $('#pts-n').textContent = ptsN;
+      $('#pts-minus').disabled = ptsN <= 1;
+      $('#pts-plus').disabled = ptsN >= ptMax;
+      const baseP = CFG.paushal[S.format];
+      const nextP = Math.round(baseP * Math.pow(0.5, ptsN));
+      const curLastP = Math.round(baseP * Math.pow(0.5, ptsN - 1));
+      $('#pts-cap').textContent = ptsN === 1
+        ? `1 точка · паушальный ${rub(baseP)}; 2-я за 50% (${rub(nextP)})`
+        : `${ptsN} ${plural(ptsN, 'точка', 'точки', 'точек')} · ${ptsN}-я точка со скидкой: паушальный ${rub(curLastP)}${ptsN < ptMax ? ` · следующая за ${rub(nextP)}` : ' · максимум'}`;
+      const tLbl = $('#team-card-lbl');
+      if (tLbl) tLbl.textContent = ptsN > 1 ? 'Команда · 1-я точка' : 'Команда';
       $('#team-owner').classList.toggle('active', d1.owner);
       $('#team-n').textContent = d1.m;
       $('#team-minus').disabled = d1.m <= (d1.owner ? 0 : 1);
@@ -2960,14 +3148,13 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     $('#inv-notice').innerHTML = '';
 
     const lines = R.inv.lines.filter((l) => l.value > 0 || l.qty != null);
-    const many = lines.length > 9;
+    const many = lines.length > 9 || R.d.pointsCount > 1;
     // Степпер количества для строк офиса (как колонка «Кол-во» в Excel)
-    const owner = S.ownerIsManager === 'Да';
-    const maxZones = (R.d.headDesk || !owner) ? 2 : 3;
-    const O_MAX = { sign: 3, laptop: 6, mfp: 3, smm_spec: 1, smm_budget: 3, misc: 5 };
+    const O_MAX = { sign: 3, laptop: 10, mfp: 3, smm_spec: 1, smm_budget: 3, misc: 5 };
     const qtyHtml = (l) => {
-      const n = l.qty, min = 0, isO = l.qtyKey.startsWith('o:'), key = isO ? l.qtyKey.slice(2) : '';
-      const max = isO ? O_MAX[key] : (l.qtyKey === 'zones' ? maxZones - 1 : 1);
+      const n = l.qty, isO = l.qtyKey.startsWith('o:'), key = isO ? l.qtyKey.slice(2) : '';
+      const min = l.qtyKey === 'zones' ? R.d.minZones : 0;
+      const max = isO ? O_MAX[key] : (l.qtyKey === 'zones' ? Math.max(6, R.d.minZones) : 1);
       const unit = isO
         ? `<span class="inv-qx">× <input class="inv-pin num" data-pk="${key}" type="text" inputmode="numeric" value="${fmt(l.unit)}"> ₽</span>`
         : `<span class="inv-qx">× ${rub(l.unit)}</span>`;
@@ -2994,7 +3181,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     };
 
     const rowPad = many ? 'padding:6px 12px' : 'padding:8px 12px';
-    const rows = lines.map((l) => {
+    const rowsPt1 = lines.map((l) => {
       const isAcc = Object.prototype.hasOwnProperty.call(accRenderers, l.key);
       const isOpen = isAcc && !!ACC_OPEN[l.key];
       const name = l.name.replace(' («Запускатор»)', '');
@@ -3003,7 +3190,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
         if (l.rent) {
           // Аренда: площадь × редактируемая ставка за м² × месяцы депозита
           const dm = CFG.office.deposit_months;
-          const rentCalc = `<span class="inv-qty"><span class="inv-qx" style="min-width:0">${R.d.area} м² × <input class="inv-pin num" data-pk="rent" type="text" inputmode="numeric" value="${fmt(S.rentRate)}"> ₽/м² × ${dm} мес.</span></span>`;
+          const rentCalc = `<span class="inv-qty"><span class="inv-qx" style="min-width:0"><input class="inv-pin num" data-pk="area" style="width:74px" type="text" inputmode="numeric" value="${fmt(R.d.area)}" title="Площадь офиса, м² (расчётная: ${R.d.autoArea} м²)"> м² × <input class="inv-pin num" data-pk="rent" type="text" inputmode="numeric" value="${fmt(S.rentRate)}"> ₽/м² × ${dm} мес.</span></span>`;
           return `<div class="row-line inv-orow" style="${rowPad}"><span style="color:var(--text);font-size:${fs}px;white-space:nowrap">${name}</span>${rentCalc}<span class="num font-bold flex-none text-right" style="min-width:130px;color:var(--ink);font-size:${fv}px">${rub(l.value)}</span></div>`;
         }
         return `<div class="row-line inv-orow" style="${rowPad}"><span style="color:var(--text);font-size:${fs}px">${name}</span>${l.qty != null ? qtyHtml(l) : ''}<span class="num font-bold flex-none text-right" style="min-width:130px;color:${l.value ? 'var(--ink)' : 'var(--faint)'};font-size:${fv}px">${rub(l.value)}</span></div>`;
@@ -3026,6 +3213,88 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       `;
     }).join('');
 
+    const renderExtraPointBody = (ptD, ptInv) => {
+      const ptLines = ptInv.lines.filter((l) => l.value > 0 || l.qty != null);
+      const officeBar = ptD.isOnline
+        ? `<div class="pt-office-bar">
+            <span>Команда ${ptD.idx}-й точки: <b>${ptD.m}</b> ${plural(ptD.m, 'менеджер', 'менеджера', 'менеджеров')} (онлайн · без собственника)</span>
+            <span class="pt-office-ctls">Менеджеры: <span class="inv-qty" style="margin:0" data-pt="${ptD.idx}" data-ptk="managers"><button type="button" class="inv-qbtn" data-d="-1" ${ptD.m <= 1 ? 'disabled' : ''}>−</button><b class="num">${ptD.m}</b><button type="button" class="inv-qbtn" data-d="1" ${ptD.m >= FM.teamMax() ? 'disabled' : ''}>+</button></span></span>
+          </div>`
+        : `<div class="pt-office-bar">
+            <span>Офис ${ptD.idx}-й точки: <b>${ptD.m}</b> ${plural(ptD.m, 'менеджер', 'менеджера', 'менеджеров')} · <b>${ptD.area} м²</b></span>
+            <div class="flex items-center flex-wrap gap-4">
+              <span class="pt-office-ctls">Менеджеры: <span class="inv-qty" style="margin:0" data-pt="${ptD.idx}" data-ptk="managers"><button type="button" class="inv-qbtn" data-d="-1" ${ptD.m <= 1 ? 'disabled' : ''}>−</button><b class="num">${ptD.m}</b><button type="button" class="inv-qbtn" data-d="1" ${ptD.m >= FM.teamMax() ? 'disabled' : ''}>+</button></span></span>
+              <span class="pt-office-ctls">Площадь, м²: <input class="inv-pin num" style="width:74px" data-pt="${ptD.idx}" data-pk="area" type="text" inputmode="numeric" value="${fmt(ptD.area)}" title="Площадь офиса ${ptD.idx}-й точки, м² (расчётная: ${ptD.autoArea} м²)"></span>
+            </div>
+          </div>`;
+      const ptRow = (l) => {
+        const nm = l.name.replace(' («Запускатор»)', '');
+        let qCol = '<span class="num">1</span>';
+        let pCol = `<span class="num">${rub(l.value)}</span>`;
+        if (l.rent) {
+          qCol = `<span class="num">${ptD.area} м²</span>`;
+          pCol = `<span class="num">${fmt(S.rentRate)} × ${CFG.office.deposit_months} мес.</span>`;
+        } else if (l.qty != null) {
+          const isO = l.qtyKey.startsWith('o:'), key = isO ? l.qtyKey.slice(2) : '';
+          const min = l.qtyKey === 'zones' ? ptD.minZones : 0;
+          const max = isO ? O_MAX[key] : (l.qtyKey === 'zones' ? Math.max(6, ptD.minZones) : 1);
+          const noQty = key === 'misc', ro = l.qtyKey === 'desk_ro' || l.qtyKey === 'zones_ro';
+          if (noQty) {
+            qCol = '<span>—</span>';
+          } else if (ro) {
+            qCol = `<span class="num">${l.qty}</span>`;
+          } else {
+            qCol = `<span class="inv-qty" style="margin:0;justify-content:flex-end" data-pt="${ptD.idx}" data-ptk="${l.qtyKey}">
+              <button type="button" class="inv-qbtn" data-d="-1" ${l.qty <= min ? 'disabled' : ''}>−</button>
+              <b class="num" style="font-size:16px">${l.qty}</b>
+              <button type="button" class="inv-qbtn" data-d="1" ${l.qty >= max ? 'disabled' : ''}>+</button>
+            </span>`;
+          }
+          pCol = `<span class="num">${rub(l.unit)}</span>`;
+        }
+        return `<div class="xl-r${l.value ? '' : ' off'}" style="grid-template-columns:minmax(0,1fr) 128px 140px 140px"><span class="n">${nm}</span>${qCol}${pCol}<span class="num">${rub(l.value)}</span></div>`;
+      };
+      return `<div style="padding:8px 12px 12px 12px">
+        ${officeBar}
+        <div class="xl-t">
+          <div class="xl-sec" style="grid-template-columns:minmax(0,1fr) 128px 140px 140px"><span>Статья расходов</span><span>Кол-во</span><span>Стоимость</span><span class="num">${rub(ptInv.total)}</span></div>
+          ${ptLines.map(ptRow).join('')}
+        </div>
+      </div>`;
+    };
+
+    let extraHtml = '';
+    if (d0.pointsCount > 1) {
+      extraHtml = R.d.points.slice(1).map((ptD, idx) => {
+        const ptInv = R.inv.points[idx + 1];
+        const accKey = 'point_' + ptD.idx;
+        const isOpen = !!ACC_OPEN[accKey];
+        const startCtl = `<span class="inv-qty pt-ctls" data-pt="${ptD.idx}" data-ptk="startMonth">
+          <em class="pt-lbl">Старт:</em>
+          <button type="button" class="inv-qbtn" data-d="-1" ${ptD.startMonth <= 1 ? 'disabled' : ''}>−</button>
+          <b class="num pt-val">${ptD.startMonth}-й мес.</b>
+          <button type="button" class="inv-qbtn" data-d="1" ${ptD.startMonth >= CFG.seasonality.horizon_months ? 'disabled' : ''}>+</button>
+        </span>`;
+        return `
+          <div class="row-line acc-header ${isOpen ? 'open' : ''}" data-acc="${accKey}" style="${rowPad};cursor:pointer">
+            <div class="flex items-center min-w-0 pr-2" style="gap:14px">
+              <span class="acc-icon">${isOpen ? '−' : '+'}</span>
+              <span class="truncate" style="color:var(--ink);font-size:${many ? 20 : 22.5}px;font-weight:${isOpen ? 700 : 500}">Запуск ${ptD.idx}-й точки</span>
+            </div>
+            ${startCtl}
+            <span class="num font-bold flex-none text-right" style="min-width:130px;color:var(--ink);font-size:${many ? 21 : 23.5}px">${rub(ptInv.total)}</span>
+          </div>
+          <div id="acc-content-${accKey}" class="acc-content ${isOpen ? 'open' : ''}">
+            ${renderExtraPointBody(ptD, ptInv)}
+          </div>`;
+      }).join('');
+    }
+
+    const pt1Hdr = d0.pointsCount > 1
+      ? `<div class="pt-sep"><span>1-я точка (основная) · старт с 1-го мес.</span><span class="num">${rub(R.inv.firstTotal)}</span></div>`
+      : '';
+    const rows = pt1Hdr + rowsPt1 + extraHtml;
+
     const focusedPin = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('inv-pin');
     if (!focusedPin) $('#inv-table').innerHTML = rows;
     const invTotSum = $('#inv-total-sum');
@@ -3041,7 +3310,19 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
   const COSTS_OPEN = { roy: false, lead: false, smm: false, rent: false, fot: false, tax: false, other: false, credit: false };
   function avgC(fn) { return R.months.reduce((a, m) => a + fn(m.costs), 0) / R.months.length; }
   function buildCosts() {
-    document.addEventListener('input', (e) => { if (e.target.id === 'rent-rate') set({ rentRate: Math.max(0, Number(e.target.value) || 0) }); });
+    document.addEventListener('input', (e) => {
+      if (e.target.id === 'rent-rate') set({ rentRate: Math.max(0, Number(e.target.value) || 0) });
+      if (e.target.id === 'office-area') {
+        const raw = e.target.value.trim();
+        if (raw !== '' && Number(raw) > 0) set({ officeArea: { v: Math.round(Number(raw)), base: R.d.autoArea } });
+      }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.id === 'office-area') {
+        const raw = e.target.value.trim();
+        if (raw === '' || !(Number(raw) > 0)) set({ officeArea: null });
+      }
+    });
     document.addEventListener('click', (e) => {
       const ch = e.target.closest('.cx-row-h[data-cost]');
       if (ch) { const k = ch.dataset.cost; COSTS_OPEN[k] = !COSTS_OPEN[k]; renderCosts(); return; }
@@ -3063,6 +3344,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const li = (a, b, cur = false) => `<div class="li${cur ? ' cur' : ''}"><span>${a}</span><span class="num">${b}</span></div>`;
     const sub = (t) => `<div class="cap">${t}</div>`;
     const rentFocused = document.activeElement && document.activeElement.id === 'rent-rate';
+    const areaFocused = document.activeElement && document.activeElement.id === 'office-area';
     const isFixedRoy = rule.type === 'fixed';
     const minRoy = pop[S.population][rule.col];
 
@@ -3079,9 +3361,12 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     // Роялти — ставкой, сумма не показывается (чтобы не читалось как фиксированный долг)
     const royRows = CFG.options.population.map((p) => li(p.replace(' человек', ''), rub(pop[p][rule.col]), p === S.population)).join('');
     row('roy', 'Роялти',
-      isFixedRoy ? 'фиксированный платёж сети' : 'процент от заработанной комиссии — нет продаж, нет платежа',
-      isFixedRoy ? `${rub(minRoy)}` : `${pct(rule.pct)} от ВП`,
-      sub(isFixedRoy ? 'Фиксированный платёж по численности населения:' : `${pct(rule.pct)} от валовой прибыли, но не менее:`) + royRows +
+      d.pointsCount > 1
+        ? (isFixedRoy ? `фиксированный платёж · ${d.pointsCount} ${plural(d.pointsCount, 'точка', 'точки', 'точек')}` : `процент от ВП по каждой из ${d.pointsCount} точек`)
+        : (isFixedRoy ? 'фиксированный платёж сети' : 'процент от заработанной комиссии — нет продаж, нет платежа'),
+      isFixedRoy ? `${rub(minRoy * d.pointsCount)}` : `${pct(rule.pct)} от ВП`,
+      sub(isFixedRoy ? 'Фиксированный платёж по численности населения (за точку):' : `${pct(rule.pct)} от валовой прибыли точки, но не менее:`) + royRows +
+      (d.pointsCount > 1 ? li('Количество точек в расчёте', `${d.pointsCount} шт.`) : '') +
       (Number(S.royaltyHoliday) ? `<div class="mt-2 pt-2" style="border-top:1px solid var(--line)">${li('Каникулы: 1-й месяц без роялти', `<span class="pos">−${rub(holidaySaving())}</span>`)}</div>` : ''));
 
     // Маркетинг — ценой заявки
@@ -3090,28 +3375,39 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       li('Стоимость 1 заявки', rub(R.leadPrice) + (S.leadMode === 'opt' ? ' · опт сети' : ' · рынок')) + li('Конверсия в продажу', pct(CFG.leads.conversion)) + li('Заявок в месяц', '≈ ' + fmt(leadsCnt)) +
       (!d.isOnline ? li('Доля заявок от УК', pct(CFG.leads.offline_lead_share, 0)) : ''));
 
-    // SMM и продвижение — фиксированная сумма
-    const smmFix = (S.smmSpecialist ? CFG.investments.other.smm_specialist : 0) + (d.isOnline ? 0 : CFG.investments.other.smm_budget);
+    // SMM и продвижение — фиксированная сумма (SMM-специалист один на сеть + локальный бюджет на каждую офлайн-точку)
+    const smmBudgetTotal = d.isOnline ? 0 : CFG.investments.other.smm_budget * d.pointsCount;
+    const smmFix = (S.smmSpecialist ? CFG.investments.other.smm_specialist : 0) + smmBudgetTotal;
     if (smmFix > 0) {
       row('smm', 'SMM и продвижение', S.smmSpecialist ? 'специалист подключён' : 'локальное продвижение', rub(smmFix),
-        li('SMM-специалист', S.smmSpecialist ? rub(CFG.investments.other.smm_specialist) : '—') + li('Бюджет на продвижение', d.isOnline ? '—' : rub(CFG.investments.other.smm_budget)) +
+        li('SMM-специалист', S.smmSpecialist ? rub(CFG.investments.other.smm_specialist) : '—') +
+        li('Бюджет на продвижение', d.isOnline ? '—' : (d.pointsCount > 1 ? `${rub(smmBudgetTotal)} (${d.pointsCount} т.)` : rub(smmBudgetTotal))) +
         (S.smmSpecialist ? li('Эффект на продажи', `<span class="pos">+${pct(R.smmUplift)}</span>`) : '') +
         `<div class="cap mt-2">SMM-специалист включается на вкладке «Инвестиции»</div>`);
     }
 
     // Аренда — фиксированная
     if (!d.isOnline) {
-      row('rent', 'Аренда помещения', `${d.area} м² · с 2-го месяца`, rub(R.rentMonthly),
-        sub('1-й месяц покрыт депозитом, в расчёте — со 2-го месяца') +
-        `<label class="flex items-center gap-3 mt-2" style="max-width:460px"><span class="flex-1" style="color:var(--muted)">Ставка за м², ₽</span><input id="rent-rate" class="inp" style="width:140px;height:44px" type="number" min="0" step="50" value="${S.rentRate}"></label>` +
-        `<div class="mt-2" style="max-width:460px">${li('Площадь', d.area + ' м²')}</div>`);
+      const ptRentList = d.pointsCount > 1
+        ? `<div class="mt-2 pt-2" style="border-top:1px solid var(--line)">${d.points.map((p) => li(`${p.idx}-я точка · старт с ${p.startMonth}-го мес.`, `${p.area} м² · ${rub(p.area * S.rentRate)}`)).join('')}</div>`
+        : '';
+      row('rent', 'Аренда помещения',
+        d.pointsCount > 1 ? `${d.totalArea} м² (${d.pointsCount} т.) · с 2-го мес. работы точки` : `${d.area} м² · с 2-го месяца`,
+        rub(R.rentMonthly),
+        sub('1-й месяц каждой точки покрыт депозитом, в расчёте — со 2-го месяца её работы') +
+        `<div class="flex flex-col gap-2 mt-2" style="max-width:460px">` +
+          `<label class="flex items-center gap-3"><span class="flex-1" style="color:var(--muted)">${d.pointsCount > 1 ? 'Площадь 1-й точки, м²' : 'Площадь помещения, м²'}</span><input id="office-area" class="inp" style="width:140px;height:44px" type="number" min="1" step="5" value="${d.area}"></label>` +
+          `<label class="flex items-center gap-3"><span class="flex-1" style="color:var(--muted)">Ставка за м², ₽</span><input id="rent-rate" class="inp" style="width:140px;height:44px" type="number" min="0" step="50" value="${S.rentRate}"></label>` +
+        `</div>` + ptRentList);
     }
 
     // ФОТ — оклад + процент
-    if (d.m > 0) {
+    if (d.totalManagers > 0) {
       const sc = CFG.staff.bonus_scale.map((b) => li(b.to ? `ВП ${fmt(b.from / 1000)}–${fmt(b.to / 1000)} тыс.` : `ВП от ${fmt(b.from / 1000)} тыс.`, pct(b.pct))).join('');
-      row('fot', 'ФОТ персонала', `${d.m} ${plural(d.m, 'менеджер', 'менеджера', 'менеджеров')} · бонус от продаж`, `${rub(CFG.staff.manager_salary)} + %`,
-        sub(`Оклад ${rub(CFG.staff.manager_salary)} на менеджера + % от валовой прибыли на сотрудника:`) + `<div class="cx-cols">${sc}</div>`);
+      row('fot', 'ФОТ персонала',
+        `${d.totalManagers} ${plural(d.totalManagers, 'менеджер', 'менеджера', 'менеджеров')}${d.pointsCount > 1 ? ` · ${d.pointsCount} т.` : ''} · бонус от продаж`,
+        `${rub(CFG.staff.manager_salary)} + %`,
+        sub(`Оклад ${rub(CFG.staff.manager_salary)} на менеджера + % от валовой прибыли:`) + `<div class="cx-cols">${sc}</div>`);
     }
 
     // Налоги — ставкой
@@ -3119,19 +3415,20 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       li('Ставка', pct(R.taxRate)) + li('База', S.tax === 'УСН (Д)' || S.tax === 'АУСН (Д)' ? 'комиссия агентства' : 'доходы − расходы') +
       (S.tax === 'УСН (Д)' ? li('Вычет взносов', 'до 50% налога') : ''));
 
-    // Прочие и взносы — фиксированная сумма (типовой месяц)
+    // Прочие и взносы — фиксированная сумма (типовой месяц при работе всех точек)
     const hired = S.managerRole === 'наёмный сотрудник';
-    const o = m2.costs.other;
+    const mSteady = R.months[R.months.length - 1];
+    const o = mSteady.costs.other;
     const otherItems = [['Связь и интернет', o.communication], ['Канцелярия', o.stationery], ['Обслуживание ПО', o.software], ['Бухгалтерия', o.accounting], ['Банк и касса', o.bank], ['Непредвиденные', o.unforeseen]].filter(([, v]) => v > 0);
-    const otherFix = otherItems.reduce((a, [, v]) => a + v, 0) + (hired ? CFG.staff.hired_manager_salary : 0);
+    const otherFix = otherItems.reduce((a, [, v]) => a + v, 0) + (hired ? CFG.staff.hired_manager_salary * d.pointsCount : 0);
     row('other', 'Прочие и взносы', hired ? 'управляющий, связь, ПО, банк' : 'связь, ПО, бухгалтерия, банк', rub(otherFix),
       `<div class="cx-cols"><div>` +
-        sub('Операционные') +
+        sub(d.pointsCount > 1 ? `Операционные (${d.pointsCount} т.)` : 'Операционные') +
         otherItems.map(([a, v]) => li(a, rub(v))).join('') +
         li(`Эквайринг`, pct(CFG.monthly.acquiring_fee, 1) + ' от оплат') +
       `</div><div>` +
         sub('Управление и взносы') +
-        li('Управляющий', hired ? `${rub(CFG.staff.hired_manager_salary)} + 1% ВП` : 'собственник') +
+        li('Управляющий', hired ? `${rub(CFG.staff.hired_manager_salary)}${d.pointsCount > 1 ? ` × ${d.pointsCount}` : ''} + 1% ВП` : 'собственник') +
         (hired ? li('Взносы за управляющего', pct(CFG.staff.mgmt_insurance_rate, 1)) : '') +
         li('Страховые взносы ИП', S.opf === 'ИП' && !S.tax.startsWith('АУСН') ? 'фикс. + 1% свыше 300 тыс./год' : '—') +
       `</div></div>`);
@@ -3156,7 +3453,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       <div class="cx-bep-hero">
         <div class="l">Точка безубыточности</div>
         <div class="v num">${bep != null ? bep : '—'}<span> ${bep != null ? plural(bep, 'тур', 'тура', 'туров') : ''} в месяц</span></div>
-        <div class="s">закрывают все расходы точки — всё, что продано сверху, это ваша прибыль</div>
+        <div class="s">закрывают все расходы ${d.pointsCount > 1 ? `сети (${d.pointsCount} ${plural(d.pointsCount, 'точки', 'точек', 'точек')})` : 'точки'} — всё, что продано сверху, это ваша прибыль</div>
       </div>
       <div class="card cx-how">
         <div class="t">Как устроены платежи</div>
@@ -3217,6 +3514,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       </div>`;
 
     if (rentFocused) { const el = $('#rent-rate'); if (el) { el.focus(); const v = el.value; el.value = ''; el.value = v; } }
+    if (areaFocused) { const el = $('#office-area'); if (el) { el.focus(); const v = el.value; el.value = ''; el.value = v; } }
   }
 
   // ================= TAB 6 =================
@@ -3286,10 +3584,10 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const el = $('#plan-card'); if (!el) return;
     const d = R.d, ms = R.months;
     const smmK = 1 + (R.smmUplift || 0);
-    const planTours = d.workers * Math.round(d.plan) * smmK;
+    const planTours = d.totalWorkers * Math.round(d.plan) * smmK;
     const first = ms[0].sales;
-    const year1 = ms.slice(0, 12).reduce((a, m) => a + m.sales, 0);
-    const planMonth = Number(S.rampMonths) + 1;
+    const maxStart = Math.max(...d.points.map((p) => p.startMonth));
+    const planMonth = Math.min(CFG.seasonality.horizon_months, maxStart + Number(S.rampMonths));
     const T = (n) => plural(Math.round(n), 'тур', 'тура', 'туров');
     const wd = 22 / planTours;
     const pace = planTours >= 22
@@ -3298,12 +3596,13 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const leadsNeed = ms.reduce((a, m) => a + (d.isOnline ? m.baseSales : m.baseSales * CFG.leads.offline_lead_share) / CFG.leads.conversion, 0) / ms.length;
     el.innerHTML = `
       <div class="t">План продаж, туров</div>
-      <div class="s">на точку${d.workers > 1 ? ` · ${d.workers} ${plural(d.workers, 'сотрудник', 'сотрудника', 'сотрудников')} в продажах` : ''}</div>
+      <div class="s">${d.pointsCount > 1 ? `на ${d.pointsCount} ${plural(d.pointsCount, 'точку', 'точки', 'точек')} · ${d.totalWorkers} чел. в продажах` : `на точку${d.workers > 1 ? ` · ${d.workers} ${plural(d.workers, 'сотрудник', 'сотрудника', 'сотрудников')} в продажах` : ''}`}</div>
       <div class="cx-tiles">
         <div class="cx-tile"><div class="l">Старт · 1-й мес.</div><div class="v num">${fmt(first)}</div><div class="u">${T(first)}</div></div>
         <div class="cx-tile acc"><div class="l">План · с ${planMonth}-го мес.</div><div class="v num">${fmt(planTours)}</div><div class="u">${T(planTours)} в месяц</div></div>
       </div>
       <div class="mt-3">
+        ${d.pointsCount > 1 ? `<div class="li"><span>Точек и продавцов на плане</span><b>${d.pointsCount} т. · ${d.totalWorkers} чел.</b></div>` : ''}
         <div class="li"><span>Темп на плане</span><b>${pace}</b></div>
         <div class="li"><span>Заявок от УК в месяц, в среднем</span><b class="num">≈ ${fmt(leadsNeed)}</b></div>
       </div>`;
@@ -3395,7 +3694,9 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     CH.cum.options.plugins.zeroPb.pb = k.payback;
     CH.cum.options.plugins.zeroPb.off = PW.off;
     if (CUM_OPEN) CH.cum.update();
-    $('#pnl-cap').textContent = `старт: −${rub(R.inv.total)} · чистая прибыль за 2 года: ${rub(k.net2y)}`;
+    $('#pnl-cap').textContent = R.inv.deferredTotal > 0
+      ? `старт: −${rub(R.inv.initialTotal)} (всего −${rub(R.inv.total)}) · чистая прибыль за 2 года: ${rub(k.net2y)}`
+      : `старт: −${rub(R.inv.total)} · чистая прибыль за 2 года: ${rub(k.net2y)}`;
     syncCumCard();
     const ALL = R.months;
     const M = ALL.slice(PW.off, PW.off + PW.size);
@@ -3450,6 +3751,11 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     $('#sb-fmt').textContent = S.format;
     $('#sb-fmt').className = 'tagx sm' + (S.format.includes('зеленый') ? ' g' : '');
     $('#sb-pop').textContent = S.population.replace(' человек', '');
+    const sbPts = $('#sb-pts');
+    if (sbPts) {
+      sbPts.style.display = R.d.pointsCount > 1 ? '' : 'none';
+      sbPts.textContent = `${R.d.pointsCount} ${plural(R.d.pointsCount, 'точка', 'точки', 'точек')}`;
+    }
     $('#sb-hol').style.display = Number(S.royaltyHoliday) ? '' : 'none';
     $('#sb-net').textContent = rub(k.avgNet);
     $('#sb-pb').textContent = pbText(k.payback);
