@@ -44,6 +44,8 @@ b,strong{font-weight:700}
 .pills{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
 .pill{display:inline-block;padding:7px 26px 10px;border-radius:64px;color:#fff;font-weight:400;font-size:38px;line-height:1.12;box-shadow:var(--shadow);white-space:nowrap}
 .pill.g{background:var(--green)} .pill.r{background:var(--red)}
+a.pill{display:inline-flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),filter .2s var(--ease)}
+a.pill:hover{transform:translateY(-1px);filter:brightness(.93)}
 .tagx{display:inline-flex;align-items:center;height:42px;padding:0 20px;border-radius:50px;border:2px solid var(--red);color:var(--red);font-size:16px;font-weight:700;background:#fff;white-space:nowrap}
 .tagx.g{border-color:var(--green);color:var(--green)}
 .tagx.sm{height:30px;padding:0 13px;font-size:13px}
@@ -597,6 +599,12 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
 #inv-table .row-line .pt-val{min-width:66px !important;font-size:18px !important;white-space:nowrap}
 .pt-office-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 10px;padding:10px 16px;border-radius:14px;background:#f3f8ea;font-size:16px;color:var(--ink)}
 .pt-office-ctls{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
+.pt-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pt-tab{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:50px;border:1.5px solid var(--line);background:#F8FAFB;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s var(--ease)}
+.pt-tab:hover{border-color:var(--green);color:var(--ink)}
+.pt-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.pt-tab b{font-weight:700}
+.team-owner:disabled{opacity:.48;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -660,7 +668,14 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
     <!-- 3 INVEST -->
     <section class="pane" data-pane="invest">
       <div class="flex flex-col h-full gap-5">
-        <div class="pills"><span class="pill g">Итоговые вложения</span></div>
+        <div class="pills" style="gap:16px">
+          <span class="pill g">Итоговые вложения</span>
+          <a id="btn-office-3d" class="pill r" href="https://nikolajpermyakov-cmd.github.io/perec/office3d.html" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;flex:none"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>3D-модель офиса</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;opacity:.88;flex:none"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+        </div>
         <div class="grid flex-1 min-h-0 gap-6" style="grid-template-columns:630px 1fr">
           <!-- Левая колонка -->
           <div class="flex flex-col gap-4 min-h-0">
@@ -692,7 +707,8 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
             </div>
             <!-- 2. Команда точки: влияет на число людей в офисе, ноутбуки и ФОТ -->
             <div class="card px-6 py-4 flex-none">
-              <div class="flex items-baseline justify-between mb-2"><div id="team-card-lbl" class="k text-[16px]">Команда</div><div id="who-cap" class="cap" style="font-size:14.5px"></div></div>
+              <div class="flex items-baseline justify-between gap-2 mb-2"><div id="team-card-lbl" class="k text-[16px] whitespace-nowrap">Команда</div><div id="who-cap" class="cap text-right truncate" style="font-size:14px"></div></div>
+              <div id="team-pt-tabs" class="pt-tabs" style="display:none"></div>
               <div class="team-row">
                 <button type="button" id="team-owner" class="team-owner"><span class="team-ck">✓</span>Собственник</button>
                 <div class="team-emp">
@@ -1371,13 +1387,7 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
         "price": 12000
       }
     ],
-    "green_bonuses": [
-      {
-        "name": "Предоставление лидов",
-        "qty": 20,
-        "price": 590
-      }
-    ],
+    "green_bonuses": [],
     "hot_package": {
       "name": "ПО, полная интеграция УК и маркетинг для форматов ЖГУЧИЙ",
       "price": 200000,
@@ -1389,7 +1399,6 @@ aside #dl-xlsx { font-size: 17px !important; height: 48px !important; }
         "Интеграция CRM-системы с кассой",
         "Подключение к ЭДО",
         "Подключение к amoCRM",
-        "Предоставление лидов — 30",
         "Создание, дизайн, оформление, размещение, наполнение, ведение карточек, работа с отзывами на картах: ЯКарты, 2ГИС"
       ]
     },
@@ -1892,6 +1901,7 @@ const FM = (() => {
     const E7 = hired ? cfg.staff.hired_manager_bonus : 0;
     const C8 = (s.managerRole === 'собственник франшизы' && s.opf === 'ИП') ? 0 : cfg.staff.mgmt_insurance_rate;
     const smmSpecPrice = s.op && s.op.smm_spec != null && s.op.smm_spec !== '' ? Number(s.op.smm_spec) : cfg.investments.other.smm_specialist;
+    const smmBudgetPrice = s.op && s.op.smm_budget != null && s.op.smm_budget !== '' ? Number(s.op.smm_budget) : cfg.investments.other.smm_budget;
     const mo = cfg.monthly;
 
     let rent = 0, royalty = 0, mgmt = 0, mgmtIns = 0, staff = 0, staffIns = 0, smmBudgets = 0;
@@ -1914,7 +1924,7 @@ const FM = (() => {
         staff += cfg.staff.manager_salary * p.m + bonusPct(g, cfg) * g * p.m;
       }
       staffIns += p.m * cfg.staff.staff_insurance_rate * cfg.staff.manager_official_salary;
-      if (!d.isOnline) smmBudgets += cfg.investments.other.smm_budget;
+      if (!d.isOnline) smmBudgets += smmBudgetPrice;
     }
 
     const ipIns = totalGP === 0 ? 0 : E9;
@@ -2488,6 +2498,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
 
   // ---------- state ----------
   const ACC_OPEN = { paushal: false, green_m: false, hot: false, furniture_base: false, furniture_extra: false, furniture_head: false, launcher: false };
+  let ACTIVE_PT = 1;
   let CUM_OPEN = false;
   function syncCumCard() {
     const icon = $('#cum-icon');
@@ -2636,7 +2647,9 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       const t = document.createElement('a'); t.href = url; t.download = XLSX_NAME; document.body.appendChild(t); t.click(); t.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       e.preventDefault();
-      toast('Excel-модель сформирована с текущими параметрами');
+      toast(R.d.pointsCount > 1
+        ? `Excel-модель сформирована по 1-й точке (расчёт сети из ${R.d.pointsCount} точек — в веб-версии)`
+        : 'Excel-модель сформирована с текущими параметрами');
     } catch (err) { console.warn('xlsx export failed, fallback to base file', err); }
   });
   // Экономия на заявках: розничная цена лида против оптового пула сети
@@ -2662,6 +2675,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
   }
   $('#reset').addEventListener('click', () => {
     PW.off = 0;
+    ACTIVE_PT = 1;
     S = clone(CFG.defaults);
     Object.keys(ACC_OPEN).forEach((k) => {
       if (k.startsWith('point_')) delete ACC_OPEN[k];
@@ -2806,7 +2820,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
   // Зелёный: таблица как в Excel — Кол-во · Стоимость ед. · Сумма
   function renderGreenContentHtml() {
     const inv = CFG.investments, d = R.d;
-    const gm = inv.green_mandatory, gr = inv.green_recommended, gb = inv.green_bonuses;
+    const gm = inv.green_mandatory, gr = inv.green_recommended, gb = inv.green_bonuses || [];
     const opfPrice = S.opf === 'ООО' ? gm[2].price_ooo : gm[2].price_ip;
     const mand = [{ n: gm[0].name, q: 1, p: gm[0].price }, { n: gm[1].name, q: 1, p: gm[1].price }, { n: gm[2].name, q: 1, p: opfPrice }];
     const reco = gr.map((x) => ({ n: x.name, q: 1, p: x.price }));
@@ -2821,7 +2835,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
         <div class="xl-t">
           ${sec('Обязательные затраты', mand, sum(mand))}
           ${sec('Рекомендуемые затраты', reco, sum(reco))}
-          ${sec('Бонусы сети', bon, 0, giftVal ? `в подарок ${rub(giftVal)}` : '0 ₽')}
+          ${bon.length ? sec('Бонусы сети', bon, 0, giftVal ? `в подарок ${rub(giftVal)}` : '0 ₽') : ''}
         </div>
       </div>`;
   }
@@ -2856,7 +2870,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
           </div>
           <div class="hp-opt acc">
             <div class="t">Под ключ через УК · <span class="num">${rub(hp.price)}</span></div>
-            <div class="s">Всё подключено и настроено к открытию. Заявки и карточки на картах ведёт Управляющая компания</div>
+            <div class="s">Всё подключено и настроено к открытию. CRM, ЭДО и карточки на картах настраивает Управляющая компания</div>
           </div>
         </div>
         <div class="hp-list">
@@ -2991,7 +3005,9 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     // Масштабирование: количество точек от 1 до 5
     $('#pts-minus').addEventListener('click', (e) => {
       if (e.currentTarget.disabled) return;
-      set({ pointsCount: Math.max(1, R.d.pointsCount - 1) });
+      const nextN = Math.max(1, R.d.pointsCount - 1);
+      if (ACTIVE_PT > nextN) ACTIVE_PT = nextN;
+      set({ pointsCount: nextN });
     });
     $('#pts-plus').addEventListener('click', (e) => {
       if (e.currentTarget.disabled) return;
@@ -2999,15 +3015,40 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       const arr = (S.extraPoints || []).map((x) => Object.assign({}, x));
       while (arr.length < nextN - 1) arr.push(mkExtra());
       ACC_OPEN['point_' + nextN] = true;
+      ACTIVE_PT = nextN;
       set({ pointsCount: nextN, extraPoints: arr });
     });
-    // «Команда» (1-я точка): собственник продаёт (вкл/выкл) + наёмные сотрудники плюсиком
+    // Выбор точки в блоке «Команда» (появляется при 2+ точках)
+    $('#team-pt-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pt-tab[data-pt]');
+      if (!btn) return;
+      const nextPt = Math.max(1, Math.min(R.d.pointsCount, Number(btn.dataset.pt) || 1));
+      if (ACTIVE_PT !== nextPt) {
+        ACTIVE_PT = nextPt;
+        renderInvest();
+      }
+    });
+    // «Команда»: выбор собственника (для 1-й точки) и наёмных сотрудников (для выбранной точки)
     $('#team-owner').addEventListener('click', () => {
+      if (ACTIVE_PT !== 1) return;
       const own = S.ownerIsManager === 'Да';
       set(own ? { ownerIsManager: 'Нет', managers: Math.max(1, R.d.m) } : { ownerIsManager: 'Да' });
     });
-    $('#team-minus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) set({ managers: R.d.m - 1 }); });
-    $('#team-plus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) set({ managers: R.d.m + 1 }); });
+    const shiftActiveManagers = (dlt) => {
+      if (ACTIVE_PT === 1) {
+        set({ managers: R.d.m + dlt });
+        return;
+      }
+      const arrIdx = ACTIVE_PT - 2;
+      const ptD = R.d.points[ACTIVE_PT - 1];
+      if (!ptD) return;
+      const arr = (S.extraPoints || []).map((x) => Object.assign({}, x));
+      while (arr.length <= arrIdx) arr.push(mkExtra());
+      arr[arrIdx].managers = Math.max(1, Math.min(FM.teamMax(), ptD.m + dlt));
+      set({ extraPoints: arr });
+    };
+    $('#team-minus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) shiftActiveManagers(-1); });
+    $('#team-plus').addEventListener('click', (e) => { if (!e.currentTarget.disabled) shiftActiveManagers(1); });
     // Цена позиции «Прочих расходов» и площадь офиса — пересчёт по Enter или при уходе с поля
     $('#inv-table').addEventListener('change', (e) => {
       const inp = e.target.closest('.inv-pin'); if (!inp) return;
@@ -3126,8 +3167,12 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
         <div class="font-bold num text-right whitespace-nowrap min-w-[80px]" style="color:var(--ink);font-size:${compact ? 16 : 18}px">${rub(g.value)}</div>
       </div>
     `).join('');
-    { const d1 = R.d, who = $('#who-cap'), mx = teamMax(d1.isOnline, d1.owner, d1.headDesk);
+    { const d1 = R.d, who = $('#who-cap');
       const ptsN = d1.pointsCount, ptMax = FM.pointMax();
+      if (ACTIVE_PT > ptsN) ACTIVE_PT = ptsN;
+      if (ACTIVE_PT < 1) ACTIVE_PT = 1;
+      const curPt = d1.points[ACTIVE_PT - 1] || d1;
+      const mx = teamMax(d1.isOnline, curPt.owner, curPt.headDesk);
       $('#pts-n').textContent = ptsN;
       $('#pts-minus').disabled = ptsN <= 1;
       $('#pts-plus').disabled = ptsN >= ptMax;
@@ -3138,13 +3183,35 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
         ? `1 точка · паушальный ${rub(baseP)}; 2-я за 50% (${rub(nextP)})`
         : `${ptsN} ${plural(ptsN, 'точка', 'точки', 'точек')} · ${ptsN}-я точка со скидкой: паушальный ${rub(curLastP)}${ptsN < ptMax ? ` · следующая за ${rub(nextP)}` : ' · максимум'}`;
       const tLbl = $('#team-card-lbl');
-      if (tLbl) tLbl.textContent = ptsN > 1 ? 'Команда · 1-я точка' : 'Команда';
-      $('#team-owner').classList.toggle('active', d1.owner);
-      $('#team-n').textContent = d1.m;
-      $('#team-minus').disabled = d1.m <= (d1.owner ? 0 : 1);
-      $('#team-plus').disabled = d1.m >= mx;
+      if (tLbl) tLbl.textContent = ptsN > 1 ? `Команда · ${ACTIVE_PT}-я точка` : 'Команда';
+      const ptTabs = $('#team-pt-tabs');
+      if (ptTabs) {
+        if (ptsN > 1) {
+          ptTabs.style.display = 'flex';
+          ptTabs.innerHTML = d1.points.map((p) => `<button type="button" class="pt-tab${p.idx === ACTIVE_PT ? ' active' : ''}" data-pt="${p.idx}">${p.idx}-я · <b class="num">${p.workers}</b></button>`).join('');
+        } else {
+          ptTabs.style.display = 'none';
+          ptTabs.innerHTML = '';
+        }
+      }
+      const ownBtn = $('#team-owner');
+      ownBtn.disabled = ACTIVE_PT > 1;
+      ownBtn.classList.toggle('active', ACTIVE_PT === 1 && curPt.owner);
+      ownBtn.title = ACTIVE_PT > 1 ? 'Собственник продаёт только в 1-й точке' : '';
+      ownBtn.innerHTML = `<span class="team-ck">✓</span>${ACTIVE_PT === 1 ? 'Собственник' : 'Только в 1-й т.'}`;
+      $('#team-n').textContent = curPt.m;
+      $('#team-minus').disabled = curPt.m <= (ACTIVE_PT === 1 && curPt.owner ? 0 : 1);
+      $('#team-plus').disabled = curPt.m >= mx;
       const leads = R.months.reduce((a, mm) => a + (d1.isOnline ? mm.baseSales : mm.baseSales * CFG.leads.offline_lead_share) / CFG.leads.conversion, 0) / R.months.length;
-      if (who) who.textContent = d1.isOnline ? `${cap1(teamText(d1))} · заявок ≈ ${fmt(leads)}/мес` : `${cap1(teamText(d1))} · ${d1.area} м²`; }
+      if (who) {
+        if (ptsN > 1) {
+          const staffSum = `Всего: ${d1.totalWorkers} чел. (${d1.owner ? 'собств. + ' : ''}${d1.totalManagers} сотр.)`;
+          who.textContent = d1.isOnline ? `${staffSum} · ≈ ${fmt(leads)} заявок/мес` : `${staffSum} · ${d1.totalArea} м²`;
+        } else {
+          who.textContent = d1.isOnline ? `${cap1(teamText(d1))} · заявок ≈ ${fmt(leads)}/мес` : `${cap1(teamText(d1))} · ${d1.area} м²`;
+        }
+      }
+    }
     $('#inv-notice').innerHTML = '';
 
     const lines = R.inv.lines.filter((l) => l.value > 0 || l.qty != null);
@@ -3303,7 +3370,8 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const c = S.credit;
     const sync = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
     sync('#cr-amount', c.amount); sync('#cr-rate', +(c.rate * 100).toFixed(2)); sync('#cr-term', c.term);
-    $('#cr-pay').textContent = c.amount > 0 ? rub(R.months[1] ? R.months[1].costs.creditPay : 0) : '—';
+    const crPay = (R.months[1] && R.months[1].costs.creditPay > 0) ? R.months[1].costs.creditPay : (R.months[0] ? R.months[0].costs.creditPay : 0);
+    $('#cr-pay').textContent = c.amount > 0 ? rub(crPay) : '—';
   }
 
   // ================= TAB 5 =================
@@ -3376,11 +3444,13 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       (!d.isOnline ? li('Доля заявок от УК', pct(CFG.leads.offline_lead_share, 0)) : ''));
 
     // SMM и продвижение — фиксированная сумма (SMM-специалист один на сеть + локальный бюджет на каждую офлайн-точку)
-    const smmBudgetTotal = d.isOnline ? 0 : CFG.investments.other.smm_budget * d.pointsCount;
-    const smmFix = (S.smmSpecialist ? CFG.investments.other.smm_specialist : 0) + smmBudgetTotal;
+    const smmSpecP = S.op && S.op.smm_spec != null && S.op.smm_spec !== '' ? Number(S.op.smm_spec) : CFG.investments.other.smm_specialist;
+    const smmBudgetP = S.op && S.op.smm_budget != null && S.op.smm_budget !== '' ? Number(S.op.smm_budget) : CFG.investments.other.smm_budget;
+    const smmBudgetTotal = d.isOnline ? 0 : smmBudgetP * d.pointsCount;
+    const smmFix = (S.smmSpecialist ? smmSpecP : 0) + smmBudgetTotal;
     if (smmFix > 0) {
       row('smm', 'SMM и продвижение', S.smmSpecialist ? 'специалист подключён' : 'локальное продвижение', rub(smmFix),
-        li('SMM-специалист', S.smmSpecialist ? rub(CFG.investments.other.smm_specialist) : '—') +
+        li('SMM-специалист', S.smmSpecialist ? rub(smmSpecP) : '—') +
         li('Бюджет на продвижение', d.isOnline ? '—' : (d.pointsCount > 1 ? `${rub(smmBudgetTotal)} (${d.pointsCount} т.)` : rub(smmBudgetTotal))) +
         (S.smmSpecialist ? li('Эффект на продажи', `<span class="pos">+${pct(R.smmUplift)}</span>`) : '') +
         `<div class="cap mt-2">SMM-специалист включается на вкладке «Инвестиции»</div>`);
@@ -3411,9 +3481,11 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     }
 
     // Налоги — ставкой
+    const hasUsnVat = (S.tax === 'УСН (Д)' || S.tax === 'УСН (Д-Р)') && R.months.some((m) => m.costs.vat > 0);
     row('tax', 'Налоги', `${S.tax} · только с заработанного`, `${pct(R.taxRate)} ${S.tax === 'УСН (Д)' || S.tax === 'АУСН (Д)' ? 'от комиссии' : 'от прибыли'}`,
       li('Ставка', pct(R.taxRate)) + li('База', S.tax === 'УСН (Д)' || S.tax === 'АУСН (Д)' ? 'комиссия агентства' : 'доходы − расходы') +
-      (S.tax === 'УСН (Д)' ? li('Вычет взносов', 'до 50% налога') : ''));
+      (S.tax === 'УСН (Д)' ? li('Вычет взносов', 'до 50% налога') : '') +
+      (hasUsnVat ? li('НДС при превышении лимита УСН', 'учтён в P&L') : ''));
 
     // Прочие и взносы — фиксированная сумма (типовой месяц при работе всех точек)
     const hired = S.managerRole === 'наёмный сотрудник';
@@ -3434,7 +3506,8 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       `</div></div>`);
 
     // Кредит
-    if (Number(S.credit && S.credit.amount) > 0) row('credit', 'Платёж по кредиту', 'с вкладки «Инвестиции»', rub(R.months[1] ? R.months[1].costs.creditPay : 0), li('Платёж в месяц', rub(R.months[1] ? R.months[1].costs.creditPay : 0)));
+    const crPayC = (R.months[1] && R.months[1].costs.creditPay > 0) ? R.months[1].costs.creditPay : (R.months[0] ? R.months[0].costs.creditPay : 0);
+    if (Number(S.credit && S.credit.amount) > 0) row('credit', 'Платёж по кредиту', 'с вкладки «Инвестиции»', rub(crPayC), li('Платёж в месяц', rub(crPayC)));
 
     $('#c-rows').innerHTML = rows.map((r) => `
       <div class="cx-row${COSTS_OPEN[r.key] ? ' open' : ''}">
@@ -3495,7 +3568,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
           <div class="cx-eff${isOpt ? '' : ' dim'}">
             <div class="li"><span>Экономия на заявках за 1-й год</span><b class="num big2">${rub(y1)}</b></div>
             <div class="li"><span>Плюс к чистой прибыли</span><b class="num">+${rub(perMonth)} /мес</b></div>
-            <div class="li"><span>Срок окупаемости</span><b class="num">${pbText(R0.kpi.payback)} → ${pbText(RO.kpi.payback)}</b></div>
+            <div class="li"><span>Срок окупаемости</span><b class="num">${pbText(RR.kpi.payback)} → ${pbText(RO.kpi.payback)}</b></div>
           </div>
           ${isOpt ? '' : '<div class="cx-hint">Переключите на «Опт сети», чтобы увидеть эффект</div>'}
         </div>
@@ -3587,7 +3660,10 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
     const planTours = d.totalWorkers * Math.round(d.plan) * smmK;
     const first = ms[0].sales;
     const maxStart = Math.max(...d.points.map((p) => p.startMonth));
-    const planMonth = Math.min(CFG.seasonality.horizon_months, maxStart + Number(S.rampMonths));
+    const rawPlanMonth = maxStart + Number(S.rampMonths);
+    const planLabel = rawPlanMonth <= CFG.seasonality.horizon_months
+      ? `План · с ${rawPlanMonth}-го мес.`
+      : `Полный план · ${d.pointsCount} т.`;
     const T = (n) => plural(Math.round(n), 'тур', 'тура', 'туров');
     const wd = 22 / planTours;
     const pace = planTours >= 22
@@ -3599,7 +3675,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       <div class="s">${d.pointsCount > 1 ? `на ${d.pointsCount} ${plural(d.pointsCount, 'точку', 'точки', 'точек')} · ${d.totalWorkers} чел. в продажах` : `на точку${d.workers > 1 ? ` · ${d.workers} ${plural(d.workers, 'сотрудник', 'сотрудника', 'сотрудников')} в продажах` : ''}`}</div>
       <div class="cx-tiles">
         <div class="cx-tile"><div class="l">Старт · 1-й мес.</div><div class="v num">${fmt(first)}</div><div class="u">${T(first)}</div></div>
-        <div class="cx-tile acc"><div class="l">План · с ${planMonth}-го мес.</div><div class="v num">${fmt(planTours)}</div><div class="u">${T(planTours)} в месяц</div></div>
+        <div class="cx-tile acc"><div class="l">${planLabel}</div><div class="v num">${fmt(planTours)}</div><div class="u">${T(planTours)} в месяц</div></div>
       </div>
       <div class="mt-3">
         ${d.pointsCount > 1 ? `<div class="li"><span>Точек и продавцов на плане</span><b>${d.pointsCount} т. · ${d.totalWorkers} чел.</b></div>` : ''}
@@ -3721,6 +3797,7 @@ window.__XLSX_TPL='UEsDBBQACAgIAEIJVF0AAAAAAAAAAAAAAAAUAAAAeGwvdGFibGVzL3RhYmxlM
       { name: 'Затраты', f: (m) => rub(m.expenses - m.costs.taxes), tot: rub(sum((m) => m.expenses - m.costs.taxes)), grp: 'exp', subs: costParts },
       { name: 'Налоги', f: (m) => rub(m.costs.taxes), tot: rub(sum((m) => m.costs.taxes)) },
       { name: 'Чистая прибыль', f: negR((m) => m.net), tot: rub(k.net2y), cls: 'hl pnl-net' },
+      ...(R.inv.deferredTotal > 0 ? [{ name: 'Запуск новых точек', f: (m) => (m.launchedInv ? `<span class="neg">−${rub(m.launchedInv)}</span>` : '—'), tot: `<span class="neg">−${rub(R.inv.deferredTotal)}</span>` }] : []),
       { name: 'Нарастающим<br>итогом', f: neg((m) => m.cumInv), tot: '', cls: 'pnl-cum' }
     ];
     const pbIdx = k.payback ? k.payback - 1 - PW.off : -1;
