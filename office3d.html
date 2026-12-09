@@ -814,19 +814,19 @@ const HOTSPOTS = [
 ];
 
 const CAMERA_PRESETS = {
-  iso:   { pos: [6.7, 5.9, 7.4],     target: [-0.15, 0.82, -0.12], isTop: false },
-  top:   { pos: [0.0, 12.1, 0.04],   target: [0.0, 0.0, 0.0],      isTop: true  },
-  demo:  { pos: [-0.82, 1.68, 1.56], target: [-3.30, 1.04, -0.24], isTop: false },
-  work:  { pos: [-0.75, 1.88, 0.55], target: [-2.35, 1.15, -2.05], isTop: false },
-  entry: { pos: [0.85, 1.98, 7.35],  target: [0.0, 1.42, 1.2],     isTop: false }
+  iso:   { pos: [6.4, 6.2, 8.2],     target: [-1.50, 0.82, -0.05], isTop: false },
+  top:   { pos: [-1.50, 12.6, 0.04], target: [-1.50, 0.0, 0.0],    isTop: true  },
+  demo:  { pos: [-0.62, 1.66, 1.84], target: [-3.35, 1.04, -0.22], isTop: false },
+  work:  { pos: [-0.52, 1.94, 0.96], target: [-2.35, 1.15, -2.05], isTop: false },
+  entry: { pos: [0.45, 2.02, 8.45],  target: [-0.90, 1.42, 1.0],   isTop: false }
 };
 
 const ZONE_LABELS = [
   { id: 'zl_demo',  text: 'Главная демо-зона',  pos: [-2.15, 0.25, -0.15], module: 'base' },
   { id: 'zl_work',  text: 'Рабочее место',      pos: [-2.35, 0.25, -1.82], module: 'base' },
   { id: 'zl_wait',  text: 'Зона ожидания',      pos: [-2.35, 0.25, 1.85],  module: 'base' },
-  { id: 'zl_extra', text: 'Доп. рабочая зона',  pos: [2.05, 0.25, -1.05],  module: 'extra_zone', opt: true },
-  { id: 'zl_dir',   text: 'Стол руководителя',  pos: [2.55, 0.25, 1.48],   module: 'director',   opt: true }
+  { id: 'zl_extra', text: 'Доп. рабочая зона',  pos: [2.15, 0.25, -1.05],  module: 'extra_zone', opt: true },
+  { id: 'zl_dir',   text: 'Стол руководителя',  pos: [2.65, 0.25, 1.60],   module: 'director',   opt: true }
 ];
 
 
@@ -1714,7 +1714,14 @@ function initMaterials() {
   MAT.limeWall = new THREE.MeshStandardMaterial({ map: TEX.limeWall, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.25 });
   MAT.graphiteWall = new THREE.MeshStandardMaterial({ map: TEX.graphiteWall, roughness: 0.72, metalness: 0.05, envMapIntensity: 0.35 });
   MAT.whiteWall = new THREE.MeshStandardMaterial({ color: 0xf4f5f2, roughness: 0.80, metalness: 0.0 });
+  MAT.wallExt = new THREE.MeshStandardMaterial({ color: 0xe6ebee, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.14 });
   MAT.plinth = new THREE.MeshStandardMaterial({ color: 0xd0d6dc, roughness: 0.65, metalness: 0.05 });
+
+  // Architectural diorama wall material arrays (vibrant interior faces, unified neutral light-gray exterior & cut tops!)
+  MAT.backLimeBox     = [MAT.wallExt, MAT.wallExt, MAT.wallExt, MAT.wallExt, MAT.limeWall, MAT.wallExt];
+  MAT.backGraphiteBox = [MAT.graphiteWall, MAT.graphiteWall, MAT.wallExt, MAT.wallExt, MAT.graphiteWall, MAT.wallExt];
+  MAT.leftLimeBox     = [MAT.limeWall, MAT.wallExt, MAT.wallExt, MAT.wallExt, MAT.wallExt, MAT.wallExt];
+  MAT.rightLimeBox    = [MAT.wallExt, MAT.limeWall, MAT.wallExt, MAT.wallExt, MAT.wallExt, MAT.wallExt];
 
   // Authentic Wotan Oak & Dark Walnut (seamless + proper edge-banding material array for slabs)
   MAT.wotanOak = new THREE.MeshStandardMaterial({
@@ -2862,6 +2869,92 @@ const itemMeshesMap = new Map();
 const originalEmissive = new WeakMap();
 let highlightPulseT = 0;
 
+// Dynamic Architectural Layout State (adapts room size & layout seamlessly to 20 / 35 / 45 m²!)
+const ROOM_FIXED = { xL: -4.20, zB: -2.50, H: 3.0, T: 0.14 };
+const ROOM = {
+  curXr: 1.18, targetXr: 1.18,
+  curZf: 2.50, targetZf: 2.50,
+  curExtDz: 0.28, targetExtDz: 0.28,
+  curDirX: 2.22, targetDirX: 2.22,
+  curDirZ: -0.78, targetDirZ: -0.78,
+  curDirRot: 0, targetDirRot: 0,
+  refs: {}
+};
+
+function getLayoutTarget() {
+  const ext = !!STATE.modules.extra_zone;
+  const dir = !!STATE.modules.director;
+  if (!ext && !dir) {
+    // Scenario A: Compact Base Office (1 working zone · FM from 20 m²)
+    return { xR: 1.18, zF: 2.50, extDz: 0.28, dirX: 2.22, dirZ: -0.78, dirRot: 0 };
+  }
+  if (!ext && dir) {
+    // Scenario B: Base + Executive Director Zone (2 slots · FM from 35 m²)
+    return { xR: 3.25, zF: 2.50, extDz: 0.28, dirX: 2.22, dirZ: -0.78, dirRot: 0 };
+  }
+  if (ext && !dir) {
+    // Scenario C: Two Full Client Working Zones (2 zones · FM from 35 m²)
+    return { xR: 4.20, zF: 2.50, extDz: 0.28, dirX: 2.66, dirZ: 1.62, dirRot: Math.PI };
+  }
+  // Scenario D: Full Flagship Format — 2 Zones + Director (3 slots · FM from 45 m²)
+  return { xR: 4.35, zF: 2.90, extDz: 0.0, dirX: 2.66, dirZ: 1.62, dirRot: Math.PI };
+}
+
+function syncLayoutTargets(instant = false) {
+  const t = getLayoutTarget();
+  ROOM.targetXr = t.xR;
+  ROOM.targetZf = t.zF;
+  ROOM.targetExtDz = t.extDz;
+  ROOM.targetDirX = t.dirX;
+  ROOM.targetDirZ = t.dirZ;
+  ROOM.targetDirRot = t.dirRot;
+  if (instant) {
+    ROOM.curXr = t.xR;
+    ROOM.curZf = t.zF;
+    ROOM.curExtDz = t.extDz;
+    ROOM.curDirX = t.dirX;
+    ROOM.curDirZ = t.dirZ;
+    ROOM.curDirRot = t.dirRot;
+    applyDynamicRoomGeometry();
+  }
+  requestWake(1800);
+}
+
+function getDynamicCamPreset(key) {
+  const base = CAMERA_PRESETS[key];
+  if (!base) return null;
+  const t = getLayoutTarget();
+  const W = t.xR - ROOM_FIXED.xL;
+  const D = t.zF - ROOM_FIXED.zB;
+  const cx = (ROOM_FIXED.xL + t.xR) / 2;
+  const cz = (ROOM_FIXED.zB + t.zF) / 2;
+
+  if (key === 'iso') {
+    const extraW = Math.max(0, W - 5.38);
+    return {
+      pos: [cx + 5.75 + extraW * 0.66, 5.45 + extraW * 0.42, cz + 7.15 + extraW * 0.64],
+      target: [cx, 0.85, cz - 0.06],
+      isTop: false
+    };
+  }
+  if (key === 'top') {
+    const hTop = Math.max(12.4, W * 1.72, D * 2.46);
+    return {
+      pos: [cx, hTop, cz + 0.04],
+      target: [cx, 0.0, cz],
+      isTop: true
+    };
+  }
+  if (key === 'entry') {
+    return {
+      pos: [cx * 0.35 + 0.65, 2.02, t.zF + 6.4],
+      target: [cx * 0.55, 1.42, cz + 0.8],
+      isTop: false
+    };
+  }
+  return base;
+}
+
 // On-Demand Render Loop control (zero GPU/CPU drain when idle!)
 let isLoopRunning = false;
 let wakeUntil = 0;
@@ -2876,8 +2969,8 @@ function requestWake(durationMs = 1400) {
 
 // Smooth Spherical Orbit Camera Controller
 const CAM = {
-  target: new THREE.Vector3(-0.15, 0.82, -0.12),
-  desiredTarget: new THREE.Vector3(-0.15, 0.82, -0.12),
+  target: new THREE.Vector3(-1.51, 0.85, -0.06),
+  desiredTarget: new THREE.Vector3(-1.51, 0.85, -0.06),
   spherical: new THREE.Spherical(),
   desiredSpherical: new THREE.Spherical(),
   isDragging: false,
@@ -2885,7 +2978,7 @@ const CAM = {
   lastX: 0,
   lastY: 0,
   minRadius: 2.0,
-  maxRadius: 17.5,
+  maxRadius: 21.0,
   minPhi: 0.04,
   maxPhi: Math.PI / 2 - 0.03
 };
@@ -2924,8 +3017,8 @@ function init3D() {
 
   const w = host.clientWidth || 960;
   const h = host.clientHeight || 640;
-  // Tight near/far planes (0.25 .. 36) maximize 24-bit depth buffer precision -> eliminates Z-fighting!
-  camera = new THREE.PerspectiveCamera(38, w / h, 0.25, 36);
+  // Architectural FOV 32° reduces perspective vertical convergence & keeps wall verticals crisp!
+  camera = new THREE.PerspectiveCamera(32, w / h, 0.25, 44);
 
   renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -2952,9 +3045,11 @@ function init3D() {
   buildExtraZoneModule();
   buildDirectorModule();
   indexHighlightMeshes();
+  syncLayoutTargets(true);
   applyFacadeVisibility(false);
 
-  setCameraGoal(CAMERA_PRESETS.iso.pos, CAMERA_PRESETS.iso.target, true);
+  const iso0 = getDynamicCamPreset('iso');
+  setCameraGoal(iso0.pos, iso0.target, true);
   bindPointerControls(renderer.domElement);
   window.addEventListener('resize', () => { onResize(); requestWake(600); });
   onResize();
@@ -2973,8 +3068,8 @@ function setupLights() {
   dirLight.shadow.mapSize.width = 1536;
   dirLight.shadow.mapSize.height = 1536;
   dirLight.shadow.camera.near = 1.5;
-  dirLight.shadow.camera.far = 24;
-  const d = 6.3;
+  dirLight.shadow.camera.far = 25;
+  const d = 6.8;
   dirLight.shadow.camera.left = -d;
   dirLight.shadow.camera.right = d;
   dirLight.shadow.camera.top = d;
@@ -2988,27 +3083,25 @@ function setupLights() {
 }
 
 // =========================================================================
-// NON-OVERLAPPING ROOM ARCHITECTURE (100% Z-FIGHTING FREE!)
+// DYNAMIC NON-OVERLAPPING ROOM ARCHITECTURE (20 / 35 / 45 m² + CLEAN EXTERIOR!)
 // =========================================================================
 
 function buildRoomShell() {
-  const W = 8.4, D = 5.0, H = 3.0, T = 0.14;
+  const { xL, zB, H, T } = ROOM_FIXED;
   const shell = new THREE.Group();
 
-  // Base architectural slab sits STRICTLY BELOW floor (Y: -0.18 .. -0.04) -> zero overlap with floor!
-  const slab = new THREE.Mesh(new THREE.BoxGeometry(W + 0.36, 0.14, D + 0.36), MAT.plinth);
-  slab.position.set(0, -0.11, 0);
+  // Unit-scaled dynamic slab & porcelain floor (TEX.floor.repeat keeps 60x60cm tiles 100% square at any size!)
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(1, 0.14, 1), MAT.plinth);
+  slab.position.y = -0.11;
   slab.receiveShadow = true;
   shell.add(slab);
 
-  // Outer plinth trim ring around floor perimeter (Y: -0.04 .. 0.00, strictly outside W x D)
-  // Floor sits cleanly at Y: -0.04 .. 0.00 (top surface exactly at Y = 0.000)
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(W + 0.32, 0.04, D + 0.32), MAT.floor);
-  floor.position.set(0, -0.02, 0);
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(1, 0.04, 1), MAT.floor);
+  floor.position.y = -0.02;
   floor.receiveShadow = true;
   shell.add(floor);
 
-  // Soft Wall-to-Floor Ambient Occlusion strips (polygonOffset prevents floor Z-fighting)
+  // Soft Wall-to-Floor Ambient Occlusion strips
   const aoFloorMat = new THREE.MeshBasicMaterial({
     map: TEX.aoEdge,
     transparent: true,
@@ -3018,70 +3111,73 @@ function buildRoomShell() {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1
   });
-  const aoBack = new THREE.Mesh(new THREE.PlaneGeometry(W, 0.32), aoFloorMat);
+  const aoBack = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.32), aoFloorMat);
   aoBack.rotation.x = -Math.PI / 2;
-  aoBack.position.set(0, 0.004, -D / 2 + 0.16);
+  aoBack.position.set(0, 0.004, zB + 0.16);
   shell.add(aoBack);
 
-  const aoLeft = new THREE.Mesh(new THREE.PlaneGeometry(D, 0.32), aoFloorMat);
+  const aoLeft = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.32), aoFloorMat);
   aoLeft.rotation.x = -Math.PI / 2;
   aoLeft.rotation.z = -Math.PI / 2;
-  aoLeft.position.set(-W / 2 + 0.16, 0.004, 0);
+  aoLeft.position.set(xL + 0.16, 0.004, 0);
   shell.add(aoLeft);
 
-  // --- BACK WALL (Z: -2.64 .. -2.50): 3 STRICTLY ABUTTING SEGMENTS (ZERO X OVERLAP -> FIXES SCREENSHOT 3!) ---
-  // 1) Left Lime segment: X from (-W/2 - T = -4.34) to (-0.84) -> width = 3.50, center X = -2.59
-  const bwLeft = new THREE.Mesh(new THREE.BoxGeometry(3.50, H, T), MAT.limeWall);
-  bwLeft.position.set(-2.59, H / 2, -D / 2 - T / 2);
+  // --- BACK WALL (Z: -2.64 .. -2.50): 3 STRICTLY ABUTTING SEGMENTS, UNIFIED LIGHT-GRAY EXTERIOR BACK! ---
+  // 1) Left Lime segment: X from (-4.34) to (-0.84) -> width = 3.50, center X = -2.59
+  const bwLeft = new THREE.Mesh(new THREE.BoxGeometry(3.50, H, T), MAT.backLimeBox);
+  bwLeft.position.set(-2.59, H / 2, zB - T / 2);
   bwLeft.receiveShadow = true; bwLeft.castShadow = true;
   shell.add(bwLeft);
 
-  // 2) Center Deep-Graphite Pilaster: X strictly from (-0.84) to (+1.04) -> width = 1.88, center X = +0.10
-  // Back face at Z = -2.64, front face protrudes cleanly 3.5cm into room at Z = -2.465 (zero overlap!)
+  // 2) Center Deep-Graphite Pilaster: X from (-0.84) to (+1.04) -> width = 1.88, center X = +0.10
+  // Exterior back (-Z) and top cut (+Y) match MAT.wallExt -> ZERO dark stripe from outside!
   const pilDepth = T + 0.035;
-  const bwCenter = new THREE.Mesh(new THREE.BoxGeometry(1.88, H, pilDepth), MAT.graphiteWall);
-  bwCenter.position.set(0.10, H / 2, -D / 2 - T + pilDepth / 2);
+  const bwCenter = new THREE.Mesh(new THREE.BoxGeometry(1.88, H, pilDepth), MAT.backGraphiteBox);
+  bwCenter.position.set(0.10, H / 2, zB - T + pilDepth / 2);
   bwCenter.receiveShadow = true; bwCenter.castShadow = true;
   shell.add(bwCenter);
 
-  // Dark Walnut slats mounted cleanly in front of Graphite Pilaster face (Z = -2.463)
+  // Dark Walnut slats mounted cleanly in front of Graphite Pilaster face
   const pannoFrameSlats = buildSlats(1.80, H - 0.02, null, true, 1.16);
   pannoFrameSlats.position.set(0.10, 0.01, -2.462);
   shell.add(pannoFrameSlats);
 
-  // 3) Right Lime segment: X strictly from (+1.04) to (+W/2 + T = +4.34) -> width = 3.30, center X = +2.69
-  const bwRight = new THREE.Mesh(new THREE.BoxGeometry(3.30, H, T), MAT.limeWall);
-  bwRight.position.set(2.69, H / 2, -D / 2 - T / 2);
+  // 3) Right Lime segment (unit width -> dynamically expands cleanly from X = +1.04 to curXr + T!)
+  const bwRight = new THREE.Mesh(new THREE.BoxGeometry(1, H, T), MAT.backLimeBox);
+  bwRight.position.set(1.2, H / 2, zB - T / 2);
   bwRight.receiveShadow = true; bwRight.castShadow = true;
   shell.add(bwRight);
 
-  // Designer Round Loft Wall Clock on right lime wall (offset cleanly in front of Z = -2.50)
+  // Designer Round Loft Wall Clock on expanded right lime wall
+  const clockGroup = new THREE.Group();
+  clockGroup.position.set(3.55, 2.22, zB);
   const clockCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.024, 28), MAT.loftBlack);
   clockCyl.rotation.x = Math.PI / 2;
-  clockCyl.position.set(3.55, 2.22, -D / 2 + 0.016);
-  shell.add(clockCyl);
+  clockCyl.position.z = 0.016;
+  clockGroup.add(clockCyl);
   const clockFace = new THREE.Mesh(
     new THREE.CircleGeometry(0.178, 28),
     new THREE.MeshStandardMaterial({ map: TEX.clock, roughness: 0.45 })
   );
-  clockFace.position.set(3.55, 2.22, -D / 2 + 0.030);
-  shell.add(clockFace);
+  clockFace.position.z = 0.030;
+  clockGroup.add(clockFace);
+  shell.add(clockGroup);
 
-  // --- LEFT WALL (X: -4.34 .. -4.20): STRICTLY Z from -2.50 to +2.50 (ZERO CORNER OVERLAP WITH BACK WALL!) ---
-  const lwMain = new THREE.Mesh(new THREE.BoxGeometry(T, H, D), MAT.limeWall);
-  lwMain.position.set(-W / 2 - T / 2, H / 2, 0);
+  // --- LEFT WALL (X: -4.34 .. -4.20): DYNAMIC DEPTH D, NEUTRAL LIGHT-GRAY EXTERIOR CUT ---
+  const lwMain = new THREE.Mesh(new THREE.BoxGeometry(T, H, 1), MAT.leftLimeBox);
+  lwMain.position.set(xL - T / 2, H / 2, 0);
   lwMain.receiveShadow = true; lwMain.castShadow = true;
   shell.add(lwMain);
 
-  // Deep-Graphite TV Feature Panel mounted cleanly IN FRONT of Left Wall (X: -4.198 .. -4.166, height 2.98)
+  // Deep-Graphite TV Feature Panel on Left Wall
   const lwTvPanel = new THREE.Mesh(new THREE.BoxGeometry(0.032, H - 0.02, 2.34), MAT.graphiteWall);
-  lwTvPanel.position.set(-W / 2 + 0.018, H / 2, -0.15);
+  lwTvPanel.position.set(xL + 0.018, H / 2, -0.15);
   lwTvPanel.receiveShadow = true; lwTvPanel.castShadow = true;
   shell.add(lwTvPanel);
 
-  // Split Air Conditioner Unit on Left Wall — louver vane offset OUTSIDE front face -> FIXES SCREENSHOT 2!
+  // Split Air Conditioner Unit on Left Wall
   const acGroup = new THREE.Group();
-  acGroup.position.set(-W / 2 + 0.108, 2.62, 1.62);
+  acGroup.position.set(xL + 0.108, 2.62, 1.62);
   const acBody = new THREE.Mesh(createRoundedBoxGeo(0.20, 0.26, 0.86, 0.024, 2), MAT.whitePlastic);
   acGroup.add(acBody);
   const acVane = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.022, 0.76), MAT.loftBlack);
@@ -3090,81 +3186,90 @@ function buildRoomShell() {
   acGroup.add(acVane);
   shell.add(acGroup);
 
-  // Non-overlapping baseboards (offset +2mm from walls, shortened at corners)
+  // Non-overlapping baseboards
   const bbBackLeft = new THREE.Mesh(new THREE.BoxGeometry(3.34, 0.062, 0.016), MAT.whiteWall);
-  bbBackLeft.position.set(-2.52, 0.032, -D / 2 + 0.010);
+  bbBackLeft.position.set(-2.52, 0.032, zB + 0.010);
   shell.add(bbBackLeft);
-  const bbBackRight = new THREE.Mesh(new THREE.BoxGeometry(3.14, 0.062, 0.016), MAT.whiteWall);
-  bbBackRight.position.set(2.62, 0.032, -D / 2 + 0.010);
+  const bbBackRight = new THREE.Mesh(new THREE.BoxGeometry(1, 0.062, 0.016), MAT.whiteWall);
+  bbBackRight.position.set(2.0, 0.032, zB + 0.010);
   shell.add(bbBackRight);
-  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.062, D - 0.04), MAT.whiteWall);
-  bbLeft.position.set(-W / 2 + 0.010, 0.032, 0);
+  const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.062, 1), MAT.whiteWall);
+  bbLeft.position.set(xL + 0.010, 0.032, 0);
   shell.add(bbLeft);
 
-  // --- RIGHT WINDOW WALL (X: +4.20 .. +4.34): 4 STRICTLY DISJOINT BLOCKS -> 100% FIXES SCREENSHOT 1! ---
-  // Window opening spans Z = -1.95 .. +2.05 (length = 4.00m, center Z = +0.05m), Y = 0.72 .. 2.74
-  // 1) Back right corner pier: Z = -2.50 .. -1.95 (length 0.55, center Z = -2.225), Y = 0 .. 3.00
-  const rwPillarBack = new THREE.Mesh(new THREE.BoxGeometry(T, H, 0.55), MAT.limeWall);
-  rwPillarBack.position.set(W / 2 + T / 2, H / 2, -2.225);
-  rwPillarBack.receiveShadow = true;
-  shell.add(rwPillarBack);
-
-  // 2) Front right corner pier: Z = +2.05 .. +2.50 (length 0.45, center Z = +2.275), Y = 0 .. 3.00
-  const rwPillarFront = new THREE.Mesh(new THREE.BoxGeometry(T, H, 0.45), MAT.whiteWall);
-  rwPillarFront.position.set(W / 2 + T / 2, H / 2, 2.275);
-  rwPillarFront.receiveShadow = true;
-  shell.add(rwPillarFront);
-
-  // 3) Knee wall ONLY inside window span Z = -1.95 .. +2.05 (length 4.00, center Z = +0.05), Y = 0 .. 0.72
-  const rwKnee = new THREE.Mesh(new THREE.BoxGeometry(T, 0.72, 4.00), MAT.whiteWall);
-  rwKnee.position.set(W / 2 + T / 2, 0.36, 0.05);
-  rwKnee.receiveShadow = true;
-  shell.add(rwKnee);
-
-  // 4) Top lintel ONLY inside window span Z = -1.95 .. +2.05 (length 4.00, center Z = +0.05), Y = 2.74 .. 3.00
-  const rwTop = new THREE.Mesh(new THREE.BoxGeometry(T, 0.26, 4.00), MAT.whiteWall);
-  rwTop.position.set(W / 2 + T / 2, H - 0.13, 0.05);
-  shell.add(rwTop);
-
-  // Window sill sits ABOVE knee wall (Y: 0.722 .. 0.754, length 3.996 -> zero overlap!)
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.032, 3.996), MAT.whitePlastic);
-  sill.position.set(W / 2 + 0.05, 0.738, 0.05);
-  shell.add(sill);
-
-  // Window mullions & glass strictly inside Y: 0.756 .. 2.738 (height 1.982, center Y = 1.747)
-  [-0.9, 0.7].forEach(mz => {
-    const mull = new THREE.Mesh(new THREE.BoxGeometry(0.048, 1.98, 0.048), MAT.loftBlack);
-    mull.position.set(W / 2 + 0.06, 1.747, mz);
-    shell.add(mull);
-  });
-  const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(3.98, 1.98), MAT.glass);
-  winGlass.rotation.y = -Math.PI / 2;
-  winGlass.position.set(W / 2 + 0.06, 1.747, 0.05);
-  shell.add(winGlass);
-
-  // --- FRONT GLASS FACADE + ILLUMINATED ENTRY SIGN (Z = +2.56, cleanly in front of side walls!) ---
+  // =========================================================================
+  // FACADE GROUP (HIDDEN IN OPEN CUTAWAY MODE — APPEARS ON «ФАСАД» BUTTON!)
+  // Includes BOTH Right Panoramic Window Wall AND Front Glass Entry Facade!
+  // =========================================================================
   facadeGroup = new THREE.Group();
-  const fZ = D / 2 + 0.06;
-  const frieze = new THREE.Mesh(new THREE.BoxGeometry(W + T * 2, 0.48, 0.11), MAT.whiteWall);
-  frieze.position.set(0, H - 0.24, fZ);
-  facadeGroup.add(frieze);
 
-  const gLeft = new THREE.Mesh(new THREE.BoxGeometry(3.65, H - 0.48, 0.024), MAT.glass);
-  gLeft.position.set(-2.35, (H - 0.48) / 2, fZ);
-  facadeGroup.add(gLeft);
+  // 1) Right Panoramic Window Wall (tracks curXr & curZf dynamically!)
+  const rightWallGroup = new THREE.Group();
+  const rwPillarBack = new THREE.Mesh(new THREE.BoxGeometry(T, H, 0.55), MAT.rightLimeBox);
+  rwPillarBack.position.set(0, H / 2, zB + 0.275);
+  rwPillarBack.receiveShadow = true;
+  rightWallGroup.add(rwPillarBack);
 
-  const gRight = new THREE.Mesh(new THREE.BoxGeometry(3.55, H - 0.48, 0.024), MAT.glass);
-  gRight.position.set(2.40, (H - 0.48) / 2, fZ);
-  facadeGroup.add(gRight);
+  const rwPillarFront = new THREE.Mesh(new THREE.BoxGeometry(T, H, 0.45), MAT.whiteWall);
+  rwPillarFront.position.set(0, H / 2, 2.275);
+  rwPillarFront.receiveShadow = true;
+  rightWallGroup.add(rwPillarFront);
 
-  [-4.18, -2.35, -0.52, 0.62, 2.40, 4.18].forEach(fx => {
+  const rwKnee = new THREE.Mesh(new THREE.BoxGeometry(T, 0.72, 1), MAT.whiteWall);
+  rwKnee.position.set(0, 0.36, 0.05);
+  rwKnee.receiveShadow = true;
+  rightWallGroup.add(rwKnee);
+
+  const rwTop = new THREE.Mesh(new THREE.BoxGeometry(T, 0.26, 1), MAT.whiteWall);
+  rwTop.position.set(0, H - 0.13, 0.05);
+  rightWallGroup.add(rwTop);
+
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.032, 1), MAT.whitePlastic);
+  sill.position.set(-0.02, 0.738, 0.05);
+  rightWallGroup.add(sill);
+
+  const rwMull1 = new THREE.Mesh(new THREE.BoxGeometry(0.048, 1.98, 0.048), MAT.loftBlack);
+  rwMull1.position.set(-0.01, 1.747, -0.6);
+  rightWallGroup.add(rwMull1);
+  const rwMull2 = new THREE.Mesh(new THREE.BoxGeometry(0.048, 1.98, 0.048), MAT.loftBlack);
+  rwMull2.position.set(-0.01, 1.747, 0.7);
+  rightWallGroup.add(rwMull2);
+
+  const winGlass = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.98), MAT.glass);
+  winGlass.rotation.y = -Math.PI / 2;
+  winGlass.position.set(-0.01, 1.747, 0.05);
+  rightWallGroup.add(winGlass);
+  facadeGroup.add(rightWallGroup);
+
+  // 2) Front Glass Facade + Illuminated Entry Sign (dynamically adapts to curXr & curZf!)
+  const frontFacadeGroup = new THREE.Group();
+  const frieze = new THREE.Mesh(new THREE.BoxGeometry(1, 0.48, 0.11), MAT.whiteWall);
+  frieze.position.set(0, H - 0.24, 0);
+  frontFacadeGroup.add(frieze);
+
+  const gLeft = new THREE.Mesh(new THREE.BoxGeometry(3.66, H - 0.48, 0.024), MAT.glass);
+  gLeft.position.set(-2.35, (H - 0.48) / 2, 0);
+  frontFacadeGroup.add(gLeft);
+
+  const gRight = new THREE.Mesh(new THREE.BoxGeometry(1, H - 0.48, 0.024), MAT.glass);
+  gRight.position.set(1.5, (H - 0.48) / 2, 0);
+  frontFacadeGroup.add(gRight);
+
+  // Static left & doorway posts + dynamic right corner & middle posts
+  [-4.18, -2.35, -0.52, 0.62].forEach(fx => {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, H - 0.48, 0.055), MAT.loftBlack);
-    post.position.set(fx, (H - 0.48) / 2, fZ);
-    facadeGroup.add(post);
+    post.position.set(fx, (H - 0.48) / 2, 0);
+    frontFacadeGroup.add(post);
   });
+  const postRightMid = new THREE.Mesh(new THREE.BoxGeometry(0.045, H - 0.48, 0.055), MAT.loftBlack);
+  postRightMid.position.set(2.40, (H - 0.48) / 2, 0);
+  frontFacadeGroup.add(postRightMid);
+  const postRightCorner = new THREE.Mesh(new THREE.BoxGeometry(0.045, H - 0.48, 0.055), MAT.loftBlack);
+  postRightCorner.position.set(4.18, (H - 0.48) / 2, 0);
+  frontFacadeGroup.add(postRightCorner);
 
   const doorG = new THREE.Group();
-  doorG.position.set(-0.50, 0, fZ);
+  doorG.position.set(-0.50, 0, 0);
   doorG.rotation.y = -0.30;
   const doorGlass = new THREE.Mesh(new THREE.BoxGeometry(1.10, 2.24, 0.022), MAT.glass);
   doorGlass.position.set(0.55, 1.12, 0);
@@ -3172,28 +3277,30 @@ function buildRoomShell() {
   const doorHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.56, 10), MAT.chrome);
   doorHandle.position.set(0.96, 1.05, 0.045);
   doorG.add(doorHandle);
-  facadeGroup.add(doorG);
+  frontFacadeGroup.add(doorG);
 
   const signBox = new THREE.Mesh(createRoundedBoxGeo(1.94, 0.56, 0.10, 0.02, 2), MAT.whitePlastic);
-  signBox.position.set(0.10, H - 0.24, fZ + 0.11);
-  facadeGroup.add(signBox);
+  signBox.position.set(0.10, H - 0.24, 0.11);
+  frontFacadeGroup.add(signBox);
 
   const signFaceMat = new THREE.MeshStandardMaterial({
     map: TEX.sign, emissive: new THREE.Color(0xffffff), emissiveMap: TEX.sign, emissiveIntensity: 0.35, roughness: 0.22
   });
   const signFace = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 0.48), signFaceMat);
-  signFace.position.set(0.10, H - 0.24, fZ + 0.165);
-  facadeGroup.add(signFace);
+  signFace.position.set(0.10, H - 0.24, 0.165);
+  frontFacadeGroup.add(signFace);
 
   const plaque = new THREE.Mesh(
     new THREE.BoxGeometry(0.32, 0.44, 0.015),
     new THREE.MeshStandardMaterial({ map: TEX.hours, roughness: 0.32 })
   );
-  plaque.position.set(0.86, 1.52, fZ + 0.035);
-  facadeGroup.add(plaque);
+  plaque.position.set(0.86, 1.52, 0.035);
+  frontFacadeGroup.add(plaque);
+  facadeGroup.add(frontFacadeGroup);
+
   shell.add(facadeGroup);
 
-  // --- 60x60 ARMSTRONG SUSPENDED CEILING WITH LED PANELS (for interior eye-level presets) ---
+  // --- 60x60 ARMSTRONG SUSPENDED CEILING WITH LED PANELS (dynamically scales to room size!) ---
   ceilingGroup = new THREE.Group();
   const armTex = createCanvasTexture(256, 256, (ctx, w, h) => {
     ctx.fillStyle = '#f2f3f0';
@@ -3207,7 +3314,7 @@ function buildRoomShell() {
     }
   }, 3.5, 2.1);
   const ceilPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(W - 0.02, D - 0.02),
+    new THREE.PlaneGeometry(1, 1),
     new THREE.MeshStandardMaterial({ map: armTex, roughness: 0.85 })
   );
   ceilPlane.rotation.x = Math.PI / 2;
@@ -3220,15 +3327,114 @@ function buildRoomShell() {
     emissiveIntensity: 0.95,
     roughness: 0.2
   });
-  [[-2.7, -1.2], [-2.7, 0.6], [-0.6, -1.2], [-0.6, 0.6], [1.5, -1.2], [1.5, 0.6], [3.1, -1.2], [3.1, 0.8]].forEach(([lx, lz]) => {
+  const ceilLeds = [];
+  [[-2.7, -1.2], [-2.7, 0.6], [-0.5, -1.2], [-0.5, 0.6], [1.6, -1.2], [1.6, 0.6], [3.2, -1.2], [3.2, 0.8]].forEach(([lx, lz]) => {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.58), ledPanelMat);
     p.rotation.x = Math.PI / 2;
     p.position.set(lx, H - 0.018, lz);
     ceilingGroup.add(p);
+    ceilLeds.push({ mesh: p, lx, lz });
   });
   shell.add(ceilingGroup);
 
+  ROOM.refs = {
+    slab, floor, aoBack, aoLeft, bwRight, bbBackRight, clockGroup,
+    lwMain, bbLeft,
+    rightWallGroup, rwPillarFront, rwKnee, rwTop, sill, rwMull1, rwMull2, winGlass,
+    frontFacadeGroup, frieze, gRight, postRightMid, postRightCorner,
+    ceilPlane, armTex, ceilLeds
+  };
+
   scene.add(shell);
+}
+
+function applyDynamicRoomGeometry() {
+  const r = ROOM.refs;
+  if (!r || !r.floor) return;
+  const { xL, zB, H, T } = ROOM_FIXED;
+  const xR = ROOM.curXr;
+  const zF = ROOM.curZf;
+  const W = xR - xL;
+  const D = zF - zB;
+  const cx = (xL + xR) / 2;
+  const cz = (zB + zF) / 2;
+
+  // Slab & porcelain stoneware floor (tiles stay strictly 60x60cm square!)
+  r.slab.scale.set(W + 0.36, 1, D + 0.36);
+  r.slab.position.set(cx, -0.11, cz);
+
+  r.floor.scale.set(W + 0.32, 1, D + 0.32);
+  r.floor.position.set(cx, -0.02, cz);
+  if (TEX.floor) TEX.floor.repeat.set((W + 0.32) / 2.4, (D + 0.32) / 2.4);
+
+  r.aoBack.scale.x = W;
+  r.aoBack.position.x = cx;
+  r.aoLeft.scale.x = D;
+  r.aoLeft.position.z = cz;
+
+  // Back wall right lime extension (starts strictly at X = +1.04)
+  const rwLen = Math.max(0.16, (xR + T) - 1.04);
+  r.bwRight.scale.x = rwLen;
+  r.bwRight.position.x = 1.04 + rwLen / 2;
+
+  const bbLen = Math.max(0.08, xR - 1.06);
+  r.bbBackRight.scale.x = bbLen;
+  r.bbBackRight.position.x = 1.05 + bbLen / 2;
+
+  r.clockGroup.visible = xR > 2.25;
+  r.clockGroup.position.x = xR - 0.56;
+
+  // Left wall & baseboard adapt cleanly to dynamic depth D
+  r.lwMain.scale.z = D;
+  r.lwMain.position.z = cz;
+  r.bbLeft.scale.z = D - 0.04;
+  r.bbLeft.position.z = cz;
+
+  // Right Panoramic Window Wall (inside facadeGroup -> moves seamlessly to xR!)
+  r.rightWallGroup.position.x = xR + T / 2;
+  r.rwPillarFront.position.z = zF - 0.225;
+  const winZ0 = zB + 0.55;
+  const winZ1 = zF - 0.45;
+  const winLen = Math.max(1.5, winZ1 - winZ0);
+  const winZc = (winZ0 + winZ1) / 2;
+  r.rwKnee.scale.z = winLen;
+  r.rwKnee.position.z = winZc;
+  r.rwTop.scale.z = winLen;
+  r.rwTop.position.z = winZc;
+  r.sill.scale.z = winLen - 0.004;
+  r.sill.position.z = winZc;
+  r.rwMull1.position.z = winZ0 + winLen * 0.33;
+  r.rwMull2.position.z = winZ0 + winLen * 0.67;
+  r.winGlass.scale.x = winLen - 0.02;
+  r.winGlass.position.z = winZc;
+
+  // Front Glass Facade + Illuminated Signboard
+  r.frontFacadeGroup.position.z = zF + 0.06;
+  r.frieze.scale.x = W + T * 2;
+  r.frieze.position.x = cx;
+  const rGlassW = Math.max(0.24, (xR - 0.02) - 0.62);
+  r.gRight.scale.x = rGlassW;
+  r.gRight.position.x = 0.62 + rGlassW / 2;
+  r.postRightCorner.position.x = xR - 0.02;
+  r.postRightMid.visible = xR > 2.65;
+  r.postRightMid.position.x = 0.62 + rGlassW / 2;
+
+  // Ceiling plane & LED grid
+  r.ceilPlane.scale.set(W - 0.02, D - 0.02, 1);
+  r.ceilPlane.position.set(cx, H - 0.01, cz);
+  r.armTex.repeat.set(W / 2.4, D / 2.4);
+  r.ceilLeds.forEach(item => {
+    item.mesh.visible = item.lx < xR - 0.42 && item.lz < zF - 0.42;
+  });
+
+  // Dynamic furniture rig positions (extra zone seating glide + executive director rig!)
+  if (ROOM.refs.extSeatingGroup) {
+    ROOM.refs.extSeatingGroup.position.z = ROOM.curExtDz;
+  }
+  if (ROOM.refs.directorRig) {
+    ROOM.refs.directorRig.position.set(ROOM.curDirX, 0.01, ROOM.curDirZ);
+    ROOM.refs.directorRig.rotation.y = ROOM.curDirRot;
+  }
 }
 
 // =========================================================================
@@ -3307,46 +3513,51 @@ function buildBaseModule() {
 function buildExtraZoneModule() {
   const g = new THREE.Group();
 
-  // Graphite TV accent backing panel offset cleanly +4mm in front of Z = -2.50 (zero Z-fighting!)
-  const tvBackPanel = new THREE.Mesh(new THREE.BoxGeometry(2.12, 2.96, 0.028), MAT.graphiteWall);
-  tvBackPanel.position.set(1.98, 1.49, -2.482);
+  // Wall-mounted TV backing, slats, Smart-TV & rear planter stay strictly anchored to back wall (Z = -2.50)
+  const tvBackPanel = new THREE.Mesh(new THREE.BoxGeometry(2.04, 2.96, 0.028), MAT.graphiteWall);
+  tvBackPanel.position.set(2.12, 1.49, -2.482);
   tvBackPanel.receiveShadow = true;
   g.add(tvBackPanel);
 
-  const slats = buildSlats(2.06, 2.94, 'ext_slats', false, 1.44);
-  slats.position.set(1.98, 0.01, -2.465);
+  const slats = buildSlats(1.98, 2.94, 'ext_slats', false, 1.40);
+  slats.position.set(2.12, 0.01, -2.465);
   g.add(slats);
 
-  const tv = buildSmartTV('ext_tv', 1.36, 0.78, true);
-  tv.position.set(1.98, 1.48, -2.45);
+  const tv = buildSmartTV('ext_tv', 1.34, 0.76, true);
+  tv.position.set(2.12, 1.48, -2.45);
   g.add(tv);
 
+  const pl2 = buildLoftPlanterDivider('ext_planters', 'ext_greenery', 0.56, 0.30, 0.70);
+  pl2.position.set(3.78, 0.01, -2.20);
+  g.add(pl2);
+
+  // Freestanding seating & manager desk glide smoothly forward (+0.28m) when Director is OFF, and back when Director is ON!
+  const seating = new THREE.Group();
   const sofa = buildSofa('ext_sofa', 1.70, 0.82);
   sofa.rotation.y = Math.PI;
-  sofa.position.set(1.98, 0.01, -0.32);
-  g.add(sofa);
+  sofa.position.set(2.12, 0.01, -0.32);
+  seating.add(sofa);
 
   const coffee = buildCoffeeTable('ext_coffee', 0.33, 0.44);
-  coffee.position.set(1.98, 0.01, -1.28);
-  g.add(coffee);
+  coffee.position.set(2.12, 0.01, -1.28);
+  seating.add(coffee);
 
   const desk = buildDesk('ext_desk', false);
   desk.rotation.y = -Math.PI / 2;
-  desk.position.set(3.40, 0.01, -1.32);
-  g.add(desk);
+  desk.position.set(3.48, 0.01, -1.28);
+  seating.add(desk);
 
   const chair = buildChair('ext_chair', false);
   chair.rotation.y = -Math.PI / 2;
-  chair.position.set(3.82, 0.01, -1.32);
-  g.add(chair);
+  chair.position.set(3.90, 0.01, -1.28);
+  seating.add(chair);
 
   const pl1 = buildLoftPlanterDivider('ext_planters', 'ext_greenery', 1.62, 0.30, 0.70);
-  pl1.position.set(1.98, 0.01, 0.28);
-  g.add(pl1);
+  pl1.position.set(2.12, 0.01, 0.28);
+  seating.add(pl1);
 
-  const pl2 = buildLoftPlanterDivider('ext_planters', 'ext_greenery', 0.56, 0.30, 0.70);
-  pl2.position.set(3.72, 0.01, -2.20);
-  g.add(pl2);
+  g.add(seating);
+  ROOM.refs.extSeatingGroup = seating;
 
   g.visible = false;
   g.scale.set(1, 0.001, 1);
@@ -3361,15 +3572,18 @@ function buildExtraZoneModule() {
 function buildDirectorModule() {
   const g = new THREE.Group();
 
+  // Dynamic rig: sits facing room against right wall when alone (35 m²), glides to front window when 2nd zone is added (45 m²)!
+  const rig = new THREE.Group();
   const desk = buildDesk('dir_desk', true);
-  desk.rotation.y = Math.PI;
-  desk.position.set(2.55, 0.01, 1.34);
-  g.add(desk);
+  desk.position.set(0, 0, 0);
+  rig.add(desk);
 
   const chair = buildChair('dir_chair', true);
-  chair.rotation.y = Math.PI;
-  chair.position.set(2.55, 0.01, 1.96);
-  g.add(chair);
+  chair.position.set(0, 0, -0.62);
+  rig.add(chair);
+
+  g.add(rig);
+  ROOM.refs.directorRig = rig;
 
   g.visible = false;
   g.scale.set(1, 0.001, 1);
@@ -3568,9 +3782,18 @@ function updateOverlayPositions() {
   const h = host.clientHeight;
   const isTopView = STATE.activeCam === 'top' && CAM.spherical.phi < 0.28;
 
+  // Hide interior hotspots when camera orbits behind solid exterior back/left/facade walls!
+  const behindBackWall  = camera.position.z < ROOM_FIXED.zB - 0.02;
+  const behindLeftWall  = camera.position.x < ROOM_FIXED.xL - 0.02;
+  const behindRightWall = STATE.showFacade && camera.position.x > ROOM.curXr + 0.02;
+
   hotspotEls.forEach(item => {
     const isEntryHs = item.data.id === 'hs_entry';
-    const show = STATE.showHotspots && !isTopView && (!isEntryHs || STATE.showFacade);
+    if (isEntryHs) item.vec.z = ROOM.curZf + 0.16;
+    const occluded = isEntryHs
+      ? (!STATE.showFacade || camera.position.z < ROOM.curZf - 0.15)
+      : (behindBackWall || behindLeftWall || behindRightWall);
+    const show = STATE.showHotspots && !isTopView && !occluded;
     if (!show) {
       item.el.classList.add('hidden');
       return;
@@ -3591,6 +3814,8 @@ function updateOverlayPositions() {
     const show = isTopView && modOn;
     item.el.classList.toggle('show', show);
     if (show) {
+      if (item.data.id === 'zl_dir') item.vec.set(ROOM.curDirX, 0.25, ROOM.curDirZ);
+      if (item.data.id === 'zl_extra') item.vec.set(2.15, 0.25, -1.05 + ROOM.curExtDz);
       const p = item.vec.clone().project(camera);
       item.el.style.left = ((p.x * 0.5 + 0.5) * w) + 'px';
       item.el.style.top  = ((-p.y * 0.5 + 0.5) * h) + 'px';
@@ -3629,12 +3854,12 @@ function closeInfoCard() {
 // CAMERA PRESETS
 // =========================================================================
 
-function selectCameraPreset(key) {
-  const preset = CAMERA_PRESETS[key];
+function selectCameraPreset(key, instant = false) {
+  const preset = getDynamicCamPreset(key);
   if (!preset) return;
   STATE.activeCam = key;
   closeInfoCard();
-  setCameraGoal(preset.pos, preset.target);
+  setCameraGoal(preset.pos, preset.target, instant);
   document.querySelectorAll('.cam-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.cam === key);
   });
@@ -3738,8 +3963,11 @@ function renderSidebar() {
         });
         row.addEventListener('click', () => {
           if (itemObj && itemObj.focus) {
-            const [fx, fy, fz] = itemObj.focus;
-            const camOffset = fx > 0.5 ? [fx + 2.0, Math.max(1.85, fy + 1.15), fz + 2.55] : [fx + 2.2, Math.max(1.85, fy + 1.1), fz + 2.5];
+            let [fx, fy, fz] = itemObj.focus;
+            if (itemId === 'dir_desk' || itemId === 'dir_chair') {
+              fx = ROOM.targetDirX; fz = ROOM.targetDirZ;
+            }
+            const camOffset = fx > 0.5 ? [fx + 2.2, Math.max(1.90, fy + 1.25), fz + 2.85] : [fx + 2.4, Math.max(1.90, fy + 1.2), fz + 2.8];
             setCameraGoal(camOffset, [fx, fy, fz]);
             document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
             STATE.activeCam = 'custom';
@@ -3759,14 +3987,16 @@ function renderSidebar() {
 function toggleModule(modId, forceState = null) {
   const next = forceState !== null ? forceState : !STATE.modules[modId];
   STATE.modules[modId] = next;
-  if (next) {
-    STATE.openAccordion[modId] = true;
-    if (STATE.activeCam !== 'top') {
-      if (modId === 'extra_zone') setCameraGoal([6.2, 4.8, 5.2], [1.9, 0.9, -1.1]);
-      if (modId === 'director')   setCameraGoal([5.9, 4.2, 5.6], [2.4, 0.85, 1.3]);
-    }
+  if (next) STATE.openAccordion[modId] = true;
+  syncLayoutTargets(false);
+  // Smoothly re-frame active overview camera so the expanding/shrinking room stays perfectly centered!
+  if (STATE.activeCam === 'iso' || STATE.activeCam === 'top' || STATE.activeCam === 'entry') {
+    const p = getDynamicCamPreset(STATE.activeCam);
+    if (p) setCameraGoal(p.pos, p.target);
+  } else {
+    selectCameraPreset('iso');
   }
-  requestWake(1600);
+  requestWake(1800);
   renderSidebar();
 }
 
@@ -3797,8 +4027,13 @@ function updateTotalsUI() {
   document.getElementById('tot-modules').textContent = `${chosenWord} ${activeCount} из ${OFFICE_MODULES.length} комплектов`;
   document.getElementById('tot-bar-fill').style.width = ((sum / 800000) * 100).toFixed(1) + '%';
 
-  // Sync area & laptops/signboard note 1:1 with indexfm.html!
+  // Sync area, plan dimensions & laptops/signboard note 1:1 with indexfm.html!
+  const lt = getLayoutTarget();
+  const rw = (lt.xR - ROOM_FIXED.xL).toFixed(1).replace('.', ',');
+  const rd = (lt.zF - ROOM_FIXED.zB).toFixed(1).replace('.', ',');
   document.getElementById('badge-area').innerHTML = `<span class="dot"></span>По ФМ: от ${fm.fmArea} м²`;
+  const planNote = document.getElementById('plan-area-note');
+  if (planNote) planNote.textContent = `Габариты макета: ${rw} × ${rd} м · Норматив по ФМ: от ${fm.fmArea} м²`;
   const zoneWord = fm.slots === 1
     ? '1 рабочая зона'
     : (fm.workZones === 2 && !fm.headDesk
@@ -3904,6 +4139,31 @@ function animate() {
     activeMotion = true;
   }
 
+  // Smooth dynamic room expansion & layout glide (20 / 35 / 45 m²)
+  const roomLerp = 0.13;
+  let roomChanged = false;
+  [
+    ['curXr', 'targetXr'],
+    ['curZf', 'targetZf'],
+    ['curExtDz', 'targetExtDz'],
+    ['curDirX', 'targetDirX'],
+    ['curDirZ', 'targetDirZ'],
+    ['curDirRot', 'targetDirRot']
+  ].forEach(([curK, tgtK]) => {
+    const diff = ROOM[tgtK] - ROOM[curK];
+    if (Math.abs(diff) > 0.002) {
+      ROOM[curK] += diff * roomLerp;
+      roomChanged = true;
+    } else if (ROOM[curK] !== ROOM[tgtK]) {
+      ROOM[curK] = ROOM[tgtK];
+      roomChanged = true;
+    }
+  });
+  if (roomChanged) {
+    applyDynamicRoomGeometry();
+    activeMotion = true;
+  }
+
   // Optional 3D module pop-in / pop-out
   ['extra_zone', 'director'].forEach(key => {
     const grp = moduleGroups[key];
@@ -3993,8 +4253,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const next = !allOn;
     STATE.modules.extra_zone = next;
     STATE.modules.director = next;
-    if (next) selectCameraPreset('iso');
-    requestWake(1600);
+    syncLayoutTargets(false);
+    if (STATE.activeCam === 'iso' || STATE.activeCam === 'top' || STATE.activeCam === 'entry') {
+      const p = getDynamicCamPreset(STATE.activeCam);
+      if (p) setCameraGoal(p.pos, p.target);
+    } else {
+      selectCameraPreset('iso');
+    }
+    requestWake(1800);
     renderSidebar();
   });
 
@@ -4009,32 +4275,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape') { closeSpecModal(); closeInfoCard(); }
   });
 
-  // Optional URL hash presets (#full, #top, #demo, #work, #entry, #back, #spec)
+  // Optional URL hash presets (#full, #extra, #dir, #facade, #top, #demo, #work, #entry, #spec)
   const hash = (window.location.hash || '').replace('#', '').toLowerCase();
-  if (hash.includes('full')) {
-    STATE.modules.extra_zone = true;
-    STATE.modules.director = true;
-    moduleAnim.extra_zone = 1;
-    moduleAnim.director = 1;
-    if (moduleGroups.extra_zone) {
-      moduleGroups.extra_zone.visible = true;
-      moduleGroups.extra_zone.scale.set(1, 1, 1);
-      moduleGroups.extra_zone.position.y = 0;
+  const snapMod = (key) => {
+    STATE.modules[key] = true;
+    moduleAnim[key] = 1;
+    if (moduleGroups[key]) {
+      moduleGroups[key].visible = true;
+      moduleGroups[key].scale.set(1, 1, 1);
+      moduleGroups[key].position.y = 0;
     }
-    if (moduleGroups.director) {
-      moduleGroups.director.visible = true;
-      moduleGroups.director.scale.set(1, 1, 1);
-      moduleGroups.director.position.y = 0;
-    }
+  };
+  let modPresetApplied = false;
+  if (hash.includes('full')) { snapMod('extra_zone'); snapMod('director'); modPresetApplied = true; }
+  if (hash.includes('extra')) { snapMod('extra_zone'); modPresetApplied = true; }
+  if (hash.includes('dir')) { snapMod('director'); modPresetApplied = true; }
+  if (modPresetApplied) {
+    syncLayoutTargets(true);
     renderSidebar();
     animatedTotal = targetTotal;
     document.getElementById('tot-val').innerHTML = `${fmtRub(targetTotal)} <span class="rub">₽</span>`;
+    selectCameraPreset('iso', true);
     requestWake(400);
   }
+  if (hash.includes('facade')) applyFacadeVisibility(true);
   ['top', 'demo', 'work', 'entry'].forEach(ck => {
     if (hash.includes(ck)) {
-      selectCameraPreset(ck);
-      setCameraGoal(CAMERA_PRESETS[ck].pos, CAMERA_PRESETS[ck].target, true);
+      selectCameraPreset(ck, true);
     }
   });
   const camMatch = hash.match(/cam=([-\d.,]+)/);
