@@ -58,6 +58,9 @@ svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:
 .pills{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
 .pill{display:inline-block;padding:7px 26px 10px;border-radius:64px;color:#fff;font-weight:400;font-size:38px;line-height:1.12;box-shadow:var(--shadow);white-space:nowrap}
 .pill.g{background:var(--green)} .pill.r{background:var(--red)}
+a.pill-lnk{text-decoration:none;display:inline-flex;align-items:center;gap:12px;cursor:pointer;transition:transform .2s var(--ease),filter .2s var(--ease),box-shadow .2s var(--ease)}
+a.pill-lnk:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 8px 32px rgba(209,0,1,.28)}
+a.pill-lnk svg{width:28px;height:28px;flex:none;opacity:.92}
 .tagx{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:50px;border:2px solid var(--red);color:var(--red);font-size:16px;font-weight:700;background:#fff;white-space:nowrap}
 .tagx.g{border-color:var(--green);color:var(--green)}
 .tagx.m{border-color:var(--line);color:var(--muted);font-weight:400}
@@ -646,6 +649,15 @@ html,body{background:#e3eaee}
 .sc-lnk{display:flex;gap:10px;margin-top:auto;padding-top:20px;flex-wrap:wrap}
 .sc-lnk .btn{height:48px;font-size:15.5px;padding:0 22px}
 .sc-lnk .btn svg{width:18px;height:18px}
+.sc-lnk .btn.lg{height:60px;font-size:18px;padding:0 32px;box-shadow:0 8px 24px rgba(110,168,0,.28)}
+.sc-lnk .btn.lg:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(110,168,0,.35)}
+.sc-lnk .btn.lg svg{width:21px;height:21px}
+.sc-data{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.sc-data-t{font-size:13px;font-weight:700;color:var(--muted)}
+.sc-logos{display:flex;flex-wrap:wrap;gap:5px}
+.slogo{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 8px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap;transition:all .2s var(--ease)}
+.slogo:hover{border-color:var(--green);background:#f3f8ea;transform:translateY(-1px)}
+.slogo svg{width:15px;height:15px;flex:none;display:block}
 .sc-vis{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
 .vcap{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-size:12px;color:var(--faint);white-space:nowrap}
 .cue{position:absolute;left:48px;bottom:14px;display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--green);animation:bob 1.6s ease-in-out infinite}
@@ -1458,7 +1470,7 @@ a.op:hover{border-color:var(--green);transform:translateY(-2px)}
     <!-- 3 · маркетинг -->
     <section class="pane" data-pane="mkt">
       <div class="head">
-        <div class="pills"><span class="pill g">Маркетинг</span><span class="pill r">маршрут заявок</span></div>
+        <div class="pills"><span class="pill g">Маркетинг</span><a class="pill r pill-lnk" href="https://nikolajpermyakov-cmd.github.io/perec/perec_city_analytics_314.html" target="_blank" rel="noopener noreferrer" title="Открыть подбор и анализ локаций в городе"><svg class="i" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>анализ локаций</a></div>
         <div class="hd-r"><button class="btn ghost gate" id="mk-auto"><svg class="i" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></svg><span>Автопоказ</span></button><button class="btn ghost gate" data-go="4">Лететь дальше: Обучение<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></button></div>
       </div>
       <div class="t3n">
@@ -1868,6 +1880,36 @@ a.op:hover{border-color:var(--green);transform:translateY(-2px)}
     play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
   };
   const BTN_ICO = { tg: ICO.tg, tg_mow: ICO.tg, tg_prt: ICO.tg, vk: ICO.vk, maps: ICO.pin, loc: ICO.pin, avito: ICO.ext, site: ICO.ext, avito_b: ICO.ext, avito_t: ICO.ext };
+  const LOC_SRC = {
+    title: 'Анализ проводится на основании данных:',
+    items: [
+      {
+        n: 'Билайн',
+        u: 'https://moskva.beeline.ru/business/analiz-dannyh/geoanalytics/',
+        ic: '<svg viewBox="0 0 24 24"><defs><clipPath id="blc"><circle cx="12" cy="12" r="10"/></clipPath></defs><g clip-path="url(#blc)"><rect x="2" y="2" width="20" height="20" fill="#FFCC00"/><rect x="2" y="5.5" width="20" height="3.2" fill="#1D1D1B"/><rect x="2" y="10.4" width="20" height="3.2" fill="#1D1D1B"/><rect x="2" y="15.3" width="20" height="3.2" fill="#1D1D1B"/></g></svg>',
+      },
+      {
+        n: 'МТС',
+        u: 'https://geoeffect.ru/',
+        ic: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#E30611"/><path d="M12 5.8c-2.6 0-4.7 3.5-4.7 6.8 0 2.8 2 4.9 4.7 4.9s4.7-2.1 4.7-4.9c0-3.3-2.1-6.8-4.7-6.8z" fill="#fff"/></svg>',
+      },
+      {
+        n: 'Bestplace',
+        u: 'https://bestplace.pro/',
+        ic: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#4F46E5"/><path d="M12 6.2a4.3 4.3 0 0 0-4.3 4.3c0 3.1 4.3 7.3 4.3 7.3s4.3-4.2 4.3-7.3A4.3 4.3 0 0 0 12 6.2zm0 5.9a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z" fill="#fff"/></svg>',
+      },
+      {
+        n: 'Smartloc',
+        u: 'https://vendista.ru/',
+        ic: '<svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#0EA5E9"/><circle cx="12" cy="12" r="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#fff"/><path d="M12 4.5v2.2M12 17.3v2.2M4.5 12h2.2M17.3 12h2.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      },
+      {
+        n: '2ГИС ПРО',
+        u: 'https://dev.2gis.ru/pro',
+        ic: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#63B200"/><path d="M12 5.8a4.2 4.2 0 0 0-4.2 4.2c0 3.2 4.2 8 4.2 8s4.2-4.8 4.2-8A4.2 4.2 0 0 0 12 5.8zm0 5.7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z" fill="#fff"/></svg>',
+      },
+    ],
+  };
   const FAV = document.querySelector('link[rel=icon]').href;
   const BRAND = document.querySelector('.brand img').src;
   const cityI = (lc) => `<i class="cityv${lc ? ' lc' : ''}" style="font-style:normal"></i>`;
@@ -1912,7 +1954,7 @@ a.op:hover{border-color:var(--green);transform:translateY(-2px)}
         m: [['Карточка офиса', 'оформляет УК', 'r'], ['Геореклама', 'радиус 1–2 км']], links: [['Наш офис на Картах', 'maps']], vis: 'map' },
       { isl: 'Офис и район', off: 1, h: 'Офис, вывеска и пеший трафик', l: 'Офис сам по себе реклама: яркая вывеска, витрина с горящими турами и касания в соседних домах приводят пеший трафик без платы за клики.',
         do: ['Офис от 15 м² под ключ: мебель, техника, брендирование, карта мира и панно «ПЕРЕЦ»', 'Витрина с горящими турами недели и штендер у входа', 'Флаеры в почтовые ящики, реклама в лифтах и на подъездах в радиусе 1 км', 'Помощь УК в выборе удачной локации и фотосессия после открытия'],
-        m: [['Пеший трафик', 'после открытия · 0 ₽']], links: [['Анализ локаций в городе', 'loc']], vis: 'office' },
+        m: [['Пеший трафик', 'после открытия · 0 ₽']], links: [['Проанализировать локации в городе', 'loc']], ctaLg: 1, sources: LOC_SRC, vis: 'office' },
       { isl: 'Тревел-вечера', off: 1, h: 'Тревел-вечера и стенд в ТЦ', l: 'Живое событие продаёт лучше любого поста: люди приходят за впечатлениями, а уходят с бронью.',
         do: ['Презентации направлений в офисе с приглашённым туроператором', 'Стенд в ТЦ с розыгрышем сертификата на тур', 'Городские ярмарки и фестивали', 'Каждый гость оставляет контакт — и попадает в CRM'],
         m: [['Формат', 'живые события и розыгрыши']], vis: 'event' },
@@ -2128,7 +2170,8 @@ a.op:hover{border-color:var(--green);transform:translateY(-2px)}
         <div class="sc-l rv">${s.l}</div>
         <ul class="sc-do rv">${s.do.map((d) => `<li>${ICON_CHECK}<span>${d}</span></li>`).join('')}</ul>
         ${s.m.length ? `<div class="sc-m rv">${s.m.map(([t, v, c]) => `<span class="mtr ${c || ''}">${t}<b class="num">${v}</b></span>`).join('')}</div>` : ''}
-        ${s.links ? `<div class="sc-lnk">${s.links.map(([t, k], j) => `<a class="btn ${j ? 'ghost' : 'solid'}" href="${LINKS[k]}" target="_blank" rel="noopener noreferrer">${BTN_ICO[k]}${t}</a>`).join('')}</div>` : ''}
+        ${s.links ? `<div class="sc-lnk">${s.links.map(([t, k], j) => `<a class="btn ${j ? 'ghost' : 'solid'}${s.ctaLg && !j ? ' lg' : ''}" href="${LINKS[k]}" target="_blank" rel="noopener noreferrer">${BTN_ICO[k]}${t}</a>`).join('')}</div>` : ''}
+        ${s.sources ? `<div class="sc-data"><div class="sc-data-t">${s.sources.title}</div><div class="sc-logos">${s.sources.items.map((it) => `<a class="slogo" href="${it.u}" target="_blank" rel="noopener noreferrer">${it.ic}<span>${it.n}</span></a>`).join('')}</div></div>` : ''}
       </div>
       <div class="sc-vis">${VIS[s.vis]()}</div>
       ${i === 0 ? `<div class="cue"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>Листайте вниз — следующий остров</div>` : ''}
